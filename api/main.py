@@ -1,0 +1,31 @@
+import os
+import sys
+root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__)))
+sys.path.append(root_dir)
+#########################################################################################################################
+from fastapi import FastAPI
+from dotenv import load_dotenv
+from database.connection import connect_to_database
+
+
+load_dotenv()
+
+api_port = os.getenv("API_PORT")
+print(f"Starting Innaly API on port {api_port}...")
+
+app = FastAPI()
+
+# Connect to the database and get the pool
+db_pool = connect_to_database()
+
+@app.get("/")
+def read_root():
+    return {"message": f"Hello! I'm Innaly API"}
+
+# Guardar el pool en el estado de la app para acceso global
+app.state.connection_pool = db_pool
+
+########################################## Routes ###########################################
+from routes.auth import router as auth_router
+
+app.include_router(auth_router, prefix="/api/auth", tags=["auth"])

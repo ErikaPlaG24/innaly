@@ -57,7 +57,7 @@ CREATE TABLE room_types (
 
 -- Tabla de habitaciones
 CREATE TABLE rooms (
-    room_id SMALLINT PRIMARY KEY,
+    room_id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     room_type_id TINYINT NOT NULL,
     room_number VARCHAR(10) UNIQUE NOT NULL,
     floor TINYINT NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE rooms (
 CREATE TABLE bookings (
     booking_id CHAR(36) PRIMARY KEY,
     guest_id CHAR(36) NOT NULL,
-    room_id SMALLINT NOT NULL,
+    room_id CHAR(36) NOT NULL,
     source ENUM('website','reception','mobile') NOT NULL,
     status ENUM('pending','confirmed','cancelled','completed','no_show') NOT NULL,
     check_in DATE NOT NULL,
@@ -109,4 +109,4 @@ CREATE INDEX idx_payments_booking ON payments(booking_id);
 
 -- Insertar roles básicos
 INSERT INTO roles (role_id, role_name) VALUES 
-(1, 'admin'), (2, 'receptionist'), (3, 'manager');
+(0, 'admin'), (1, 'receptionist');

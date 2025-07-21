@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "e20389c9-a79c-4181-9c02-072db1021076",
-		"name": "Innaly Hotel",
+		"_postman_id": "99266c14-b7af-4455-9879-d6f6a07ba81b",
+		"name": "Innaly Hotel Copy",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-e20389c9-a79c-4181-9c02-072db1021076?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-99266c14-b7af-4455-9879-d6f6a07ba81b?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -300,6 +300,203 @@
 								"user",
 								"bc444d01-e688-4131-9620-dcbc5e984cb0",
 								"active"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Room",
+			"item": [
+				{
+					"name": "Get All Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room By Number",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/102",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"102"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Floor",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/floor/2",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"floor",
+								"2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Type",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/type/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"type",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/status/available",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"status",
+								"available"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Room",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"room_type_id\": 1,\n    \"room_number\": \"111\",\n    \"floor\": 1,\n    \"status\": \"available\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/room/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"cleaning\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/room/2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd"
 							]
 						}
 					},

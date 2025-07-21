@@ -12,7 +12,8 @@ def getRoomByIdOrNumber(pool, identifier):
     """Obtener una habitación por ID/número"""
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
-    if isinstance(identifier, int):
+    # Si el identificador parece un UUID (36 chars con guiones), buscar por room_id
+    if isinstance(identifier, str) and len(identifier) == 36 and '-' in identifier:
         cursor.execute("SELECT * FROM rooms WHERE room_id = %s", (identifier,))
     else:
         cursor.execute("SELECT * FROM rooms WHERE room_number = %s", (identifier,))
@@ -51,27 +52,44 @@ def searchRoomsByStatus(pool, status):
     db.close()
     return rooms
 
+def roomNumberExists(pool, room_number, exclude_room_id=None):
+    """Verifica si el room_number ya existe (opcionalmente excluyendo un room_id)."""
+    db = pool.get_connection()
+    cursor = db.cursor(dictionary=True)
+    if exclude_room_id:
+        cursor.execute("SELECT room_id FROM rooms WHERE room_number = %s AND room_id != %s", (room_number, exclude_room_id))
+    else:
+        cursor.execute("SELECT room_id FROM rooms WHERE room_number = %s", (room_number,))
+    exists = cursor.fetchone() is not None
+    cursor.close()
+    db.close()
+    return exists
+
 def insertRoom(pool, room_type_id, room_number, floor, status='available'):
     """Insertar una nueva habitación"""
+    if roomNumberExists(pool, room_number):
+        raise ValueError("Room number already exists")
     db = pool.get_connection()
     cursor = db.cursor()
+    import uuid
+    room_id = str(uuid.uuid4())
     cursor.execute(
         "INSERT INTO rooms (room_id, room_type_id, room_number, floor, status) VALUES (%s, %s, %s, %s, %s)",
-        (None, room_type_id, room_number, floor, status)
+        (room_id, room_type_id, room_number, floor, status)
     )
     db.commit()
-    room_id = cursor.lastrowid
     cursor.close()
     db.close()
     return room_id
 
 def updateRoom(pool, room_id, room_type_id=None, room_number=None, floor=None, status=None):
     """Actualizar información de habitación (estado, etc.)"""
+    if room_number is not None and roomNumberExists(pool, room_number, exclude_room_id=room_id):
+        raise ValueError("Room number already exists")
     db = pool.get_connection()
     cursor = db.cursor()
     fields = []
     values = []
-    
     if room_type_id is not None:
         fields.append("room_type_id = %s")
         values.append(room_type_id)
@@ -84,13 +102,11 @@ def updateRoom(pool, room_id, room_type_id=None, room_number=None, floor=None, s
     if status is not None:
         fields.append("status = %s")
         values.append(status)
-    
     if fields:
         query = f"UPDATE rooms SET {', '.join(fields)} WHERE room_id = %s"
         values.append(room_id)
         cursor.execute(query, tuple(values))
         db.commit()
-    
     cursor.close()
     db.close()
 

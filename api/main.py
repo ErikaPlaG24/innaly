@@ -31,9 +31,11 @@ from routes.user import router as user_router
 from routes.room import router as room_router
 from routes.roomtype import router as roomtype_router
 from routes.payment import router as payment_router
+from routes.guest import router as guest_router
 
 app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(user_router, prefix="/api/user", tags=["user"])
 app.include_router(room_router, prefix="/api/room", tags=["room"])
 app.include_router(roomtype_router, prefix="/api/roomtype", tags=["roomtype"])
 app.include_router(payment_router, prefix="/api/payment", tags=["payment"])
+app.include_router(guest_router, prefix="/api/guest", tags=["guest"])

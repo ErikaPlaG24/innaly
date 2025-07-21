@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "184abd00-d2ca-422e-bb92-1dcbfbc1bc72",
+		"_postman_id": "fe89fc96-0cd4-4f39-a393-07f58cd833ae",
 		"name": "Innaly Hotel",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-184abd00-d2ca-422e-bb92-1dcbfbc1bc72?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-fe89fc96-0cd4-4f39-a393-07f58cd833ae?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -835,6 +835,164 @@
 								"api",
 								"payment",
 								"cccccccc-cccc-cccc-cccc-cccccccccccc"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Guest",
+			"item": [
+				{
+					"name": "Get All Guests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Guest By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Guests By Name",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/name/eva",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"name",
+								"eva"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Guests By Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/contact/david@guest.com",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"contact",
+								"david@guest.com"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Guest",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Juan\",\n    \"last_name\": \"Perez\",\n    \"email\": \"juan@email.com\",\n    \"phone\": \"1234567890\",\n    \"birthdate\": \"1990-01-01\",\n    \"address\": \"Calle Falsa 123\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/guest/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Guest",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Daniel\",\n    \"last_name\": \"Pedroza\",\n    \"email\": \"daniel.pedroza@email.com\",\n    \"phone\": \"0987654321\",\n    \"birthdate\": \"1990-01-01\",\n    \"address\": \"Calle Nueva 456\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Guest",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
 							]
 						}
 					},

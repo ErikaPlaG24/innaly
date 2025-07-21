@@ -29,7 +29,9 @@ app.state.connection_pool = db_pool
 from routes.auth import router as auth_router
 from routes.user import router as user_router
 from routes.room import router as room_router
+from routes.roomtype import router as roomtype_router
 
 app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(user_router, prefix="/api/user", tags=["user"])
 app.include_router(room_router, prefix="/api/room", tags=["room"])
+app.include_router(roomtype_router, prefix="/api/roomtype", tags=["roomtype"])

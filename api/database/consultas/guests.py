@@ -48,12 +48,13 @@ def insertGuest(pool, first_name, last_name, email, phone, birthdate=None, addre
     """Insertar un nuevo huésped"""
     db = pool.get_connection()
     cursor = db.cursor()
+    import uuid
+    guest_id = str(uuid.uuid4())
     cursor.execute(
-        "INSERT INTO guests (guest_id, first_name, last_name, email, phone, birthdate, address) VALUES (UUID(), %s, %s, %s, %s, %s, %s)",
-        (first_name, last_name, email, phone, birthdate, address)
+        "INSERT INTO guests (guest_id, first_name, last_name, email, phone, birthdate, address) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (guest_id, first_name, last_name, email, phone, birthdate, address)
     )
     db.commit()
-    guest_id = cursor.lastrowid
     cursor.close()
     db.close()
     return guest_id

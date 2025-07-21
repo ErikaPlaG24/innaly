@@ -82,14 +82,15 @@ def insertBooking(pool, guest_id, room_id, source, status, check_in, check_out, 
     """Insertar una nueva reserva"""
     db = pool.get_connection()
     cursor = db.cursor()
+    import uuid
+    booking_id = str(uuid.uuid4())
     cursor.execute(
         """INSERT INTO bookings 
         (booking_id, guest_id, room_id, source, status, check_in, check_out, adults, children, special_requests) 
-        VALUES (UUID(), %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-        (guest_id, room_id, source, status, check_in, check_out, adults, children, special_requests)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+        (booking_id, guest_id, room_id, source, status, check_in, check_out, adults, children, special_requests)
     )
     db.commit()
-    booking_id = cursor.lastrowid
     cursor.close()
     db.close()
     return booking_id

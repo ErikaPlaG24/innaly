@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "99266c14-b7af-4455-9879-d6f6a07ba81b",
-		"name": "Innaly Hotel Copy",
+		"_postman_id": "ef32df4f-87c3-435a-82ed-9b86865aa9a5",
+		"name": "Innaly Hotel",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-99266c14-b7af-4455-9879-d6f6a07ba81b?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-ef32df4f-87c3-435a-82ed-9b86865aa9a5?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -497,6 +497,154 @@
 								"api",
 								"room",
 								"2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RoomType",
+			"item": [
+				{
+					"name": "Get All Room Types",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room Type By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Room Types By Criteria",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/search/?capacity=2&max_price=1000",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"search",
+								""
+							],
+							"query": [
+								{
+									"key": "capacity",
+									"value": "2"
+								},
+								{
+									"key": "max_price",
+									"value": "1000"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Room Type",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Suite\",\n    \"description\": \"Luxury suite\",\n    \"base_price\": 1500,\n    \"capacity\": 4,\n    \"amenities\": \"Jacuzzi,TV,WiFi\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/roomtype/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room Type",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Suite Deluxe\",\n    \"base_price\": 1800\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/roomtype/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room Type",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/3",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"3"
 							]
 						}
 					},

@@ -63,14 +63,15 @@ def insertPayment(pool, booking_id, method, status, amount, details=None, transa
     """Insertar un nuevo pago"""
     db = pool.get_connection()
     cursor = db.cursor()
+    import uuid
+    payment_id = str(uuid.uuid4())
     cursor.execute(
         """INSERT INTO payments 
         (payment_id, booking_id, method, status, amount, details, transaction_id) 
-        VALUES (UUID(), %s, %s, %s, %s, %s, %s)""",
-        (booking_id, method, status, amount, details, transaction_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+        (payment_id, booking_id, method, status, amount, details, transaction_id)
     )
     db.commit()
-    payment_id = cursor.lastrowid
     cursor.close()
     db.close()
     return payment_id
@@ -91,14 +92,15 @@ def registerRefund(pool, booking_id, amount, details=None):
     """Registrar reembolso"""
     db = pool.get_connection()
     cursor = db.cursor()
+    import uuid
+    payment_id = str(uuid.uuid4())
     cursor.execute(
         """INSERT INTO payments 
         (payment_id, booking_id, method, status, amount, details) 
-        VALUES (UUID(), %s, 'refund', 'completed', %s, %s)""",
-        (booking_id, -abs(amount), details)
+        VALUES (%s, %s, 'refund', 'completed', %s, %s)""",
+        (payment_id, booking_id, -abs(amount), details)
     )
     db.commit()
-    payment_id = cursor.lastrowid
     cursor.close()
     db.close()
     return payment_id

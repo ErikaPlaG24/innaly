@@ -47,12 +47,12 @@ CREATE TABLE guests (
 
 -- Tabla de tipos de habitación
 CREATE TABLE room_types (
-    room_type_id TINYINT PRIMARY KEY,
+    room_type_id TINYINT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL UNIQUE,
     description TEXT,
     base_price DECIMAL(10,2) NOT NULL,
     capacity TINYINT NOT NULL,
-    amenities TEXT -- Lista separada por comas
+    amenities TEXT
 );
 
 -- Tabla de habitaciones

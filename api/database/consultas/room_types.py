@@ -44,8 +44,8 @@ def insertRoomType(pool, name, description, base_price, capacity, amenities=None
     db = pool.get_connection()
     cursor = db.cursor()
     cursor.execute(
-        "INSERT INTO room_types (room_type_id, name, description, base_price, capacity, amenities) VALUES (%s, %s, %s, %s, %s, %s)",
-        (None, name, description, base_price, capacity, amenities)
+        "INSERT INTO room_types (name, description, base_price, capacity, amenities) VALUES (%s, %s, %s, %s, %s)",
+        (name, description, base_price, capacity, amenities)
     )
     db.commit()
     room_type_id = cursor.lastrowid

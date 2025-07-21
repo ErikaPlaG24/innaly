@@ -6,9 +6,9 @@ INSERT INTO roles (role_id, role_name) VALUES (2, 'manager');
 -- Usuarios
 INSERT INTO users (user_id, role_id, first_name, last_name, email, username, phone, password)
 VALUES
-('11111111-1111-1111-1111-111111111111', 0, 'Alice', 'Admin', 'alice@innaly.com', 'alice', '555-0001', 'pass1'),
-('22222222-2222-2222-2222-222222222222', 1, 'Bob', 'Reception', 'bob@innaly.com', 'bob', '555-0002', 'pass2'),
-('33333333-3333-3333-3333-333333333333', 2, 'Carol', 'Manager', 'carol@innaly.com', 'carol', '555-0003', 'pass3');
+('33333333-3333-3333-3333-333333333333', 0, 'Alice', 'Admin', 'alice@innaly.com', 'alice', '555-0001', 'pass1'),
+('44444444-4444-4444-4444-444444444444', 1, 'Bob', 'Reception', 'bob@innaly.com', 'bob', '555-0002', 'pass2'),
+('55555555-5555-5555-5555-555555555555', 2, 'Carol', 'Manager', 'carol@innaly.com', 'carol', '555-0003', 'pass3');
 
 -- Huéspedes
 INSERT INTO guests (guest_id, first_name, last_name, email, phone, birthdate, address)
@@ -27,7 +27,9 @@ INSERT INTO rooms (room_id, room_type_id, room_number, floor, status)
 VALUES
 ('66666666-6666-6666-6666-666666666666', 1, '101', 1, 'available'),
 ('77777777-7777-7777-7777-777777777777', 2, '102', 1, 'available'),
-('88888888-8888-8888-8888-888888888888', 2, '201', 2, 'maintenance');
+('88888888-8888-8888-8888-888888888888', 1, '103', 1, 'available'),
+('99999999-9999-9999-9999-999999999999', 2, '104', 1, 'available'),
+('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 2, '201', 2, 'maintenance');
 
 -- Reservas
 INSERT INTO bookings (booking_id, guest_id, room_id, source, status, check_in, check_out, adults, children)

@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "5d4e9880-c8ee-4eb2-bcee-67801ffcc648",
+		"_postman_id": "64c28989-a66e-4599-add9-ce710e30881c",
 		"name": "Innaly Hotel",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-5d4e9880-c8ee-4eb2-bcee-67801ffcc648?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-64c28989-a66e-4599-add9-ce710e30881c?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -1221,6 +1221,240 @@
 								"api",
 								"bookings",
 								"136d8de7-542f-4ebc-ad45-5bd51a7a4059"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "FileStorage",
+			"item": [
+				{
+					"name": "Get Profile Photo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile Photo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/danie/Downloads/concept-1868728_1280.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": null,
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Profile Photo",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room Photos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Room Photo",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/danie/Downloads/Charly[1] (1).png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Multiple Room Photos",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "files",
+									"value": "",
+									"type": "file"
+								},
+								{
+									"key": "files",
+									"value": "",
+									"type": "file"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos-multi/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos-multi",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room Photo",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666",
+								"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Room Photos",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Serve File",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/f2cb7369-4d6e-4d05-8942-33054e9b1270",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"f2cb7369-4d6e-4d05-8942-33054e9b1270"
 							]
 						}
 					},

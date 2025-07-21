@@ -33,6 +33,7 @@ from routes.roomtype import router as roomtype_router
 from routes.payment import router as payment_router
 from routes.guest import router as guest_router
 from routes.bookings import router as booking_router
+from routes.filestorage import router as filestorage_router
 
 app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(user_router, prefix="/api/user", tags=["user"])
@@ -41,3 +42,4 @@ app.include_router(roomtype_router, prefix="/api/roomtype", tags=["roomtype"])
 app.include_router(payment_router, prefix="/api/payment", tags=["payment"])
 app.include_router(guest_router, prefix="/api/guest", tags=["guest"])
 app.include_router(booking_router, prefix="/api/bookings", tags=["booking"])
+app.include_router(filestorage_router, prefix="/api/filestorage", tags=["filestorage"])

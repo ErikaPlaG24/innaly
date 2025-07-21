@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, HTTPException, Body
 from fastapi.security import HTTPBearer
 from database.consultas.users import *
 from http_responses.errors import generic_error_response
+from controllers.filestorage import get_profile_photo  # <-- Añadir import
 
 router = APIRouter()
 security = HTTPBearer()
@@ -10,6 +11,10 @@ security = HTTPBearer()
 async def get_all_users(request: Request):
     pool = request.app.state.connection_pool
     users = getAllUsers(pool)
+    # Añadir campo profile_photo a cada usuario
+    for user in users:
+        photo = get_profile_photo(pool, user["user_id"])
+        user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"users": users}
 
 @router.get("/{user_id}", response_model=dict)
@@ -18,6 +23,9 @@ async def get_user_by_id(user_id: str, request: Request):
     user = getUserById(pool, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    # Añadir campo profile_photo
+    photo = get_profile_photo(pool, user_id)
+    user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"user": user}
 
 @router.get("/username/{username}", response_model=dict)
@@ -26,30 +34,49 @@ async def get_user_by_username(username: str, request: Request):
     user = getUserByUsername(pool, username)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    # Añadir campo profile_photo
+    photo = get_profile_photo(pool, user["user_id"])
+    user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"user": user}
 
 @router.get("/email/{email}", response_model=dict)
 async def get_user_by_email(email: str, request: Request):
     pool = request.app.state.connection_pool
     users = searchUsersByEmail(pool, email)
+    # Añadir campo profile_photo a cada usuario
+    for user in users:
+        photo = get_profile_photo(pool, user["user_id"])
+        user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"users": users}
 
 @router.get("/name/{name}", response_model=dict)
 async def search_users_by_name(name: str, request: Request):
     pool = request.app.state.connection_pool
     users = searchUsersByName(pool, name)
+    # Añadir campo profile_photo a cada usuario
+    for user in users:
+        photo = get_profile_photo(pool, user["user_id"])
+        user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"users": users}
 
 @router.get("/role/{role_id}", response_model=dict)
 async def get_users_by_role(role_id: str, request: Request):
     pool = request.app.state.connection_pool
     users = getUsersByRole(pool, role_id)
+    # Añadir campo profile_photo a cada usuario
+    for user in users:
+        photo = get_profile_photo(pool, user["user_id"])
+        user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"users": users}
 
 @router.get("/active/{is_active}", response_model=dict)
 async def get_users_by_active_status(is_active: bool, request: Request):
     pool = request.app.state.connection_pool
     users = getUsersByActiveStatus(pool, is_active)
+    # Añadir campo profile_photo a cada usuario
+    for user in users:
+        photo = get_profile_photo(pool, user["user_id"])
+        user["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"users": users}
 
 @router.post("/", response_model=dict)

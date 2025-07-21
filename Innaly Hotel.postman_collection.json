@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "fe89fc96-0cd4-4f39-a393-07f58cd833ae",
+		"_postman_id": "5d4e9880-c8ee-4eb2-bcee-67801ffcc648",
 		"name": "Innaly Hotel",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-fe89fc96-0cd4-4f39-a393-07f58cd833ae?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-5d4e9880-c8ee-4eb2-bcee-67801ffcc648?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -993,6 +993,234 @@
 								"api",
 								"guest",
 								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Booking",
+			"item": [
+				{
+					"name": "Get All Bookings",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Booking By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/99999999-9999-9999-9999-999999999999",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"99999999-9999-9999-9999-999999999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Guest",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/guest/44444444-4444-4444-4444-444444444444",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"guest",
+								"44444444-4444-4444-4444-444444444444"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Room",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/room/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"room",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/status/confirmed",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"status",
+								"confirmed"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Dates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/dates/?start_date=2025-07-01&end_date=2025-07-31",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"dates",
+								""
+							],
+							"query": [
+								{
+									"key": "start_date",
+									"value": "2025-07-01"
+								},
+								{
+									"key": "end_date",
+									"value": "2025-07-31"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"guest_id\": \"55555555-5555-5555-5555-555555555555\",\n    \"room_id\": \"77777777-7777-7777-7777-777777777777\",\n    \"source\": \"website\",\n    \"status\": \"confirmed\",\n    \"check_in\": \"2024-06-01\",\n    \"check_out\": \"2024-06-05\",\n    \"adults\": 2,\n    \"children\": 1,\n    \"special_requests\": \"Late check-in\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/bookings/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Booking",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"check_in\": \"2024-06-02\",\n    \"check_out\": \"2024-06-06\",\n    \"status\": \"completed\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059/cancel",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Booking",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059"
 							]
 						}
 					},

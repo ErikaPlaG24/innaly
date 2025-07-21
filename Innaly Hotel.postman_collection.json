@@ -1,0 +1,1480 @@
+{
+	"info": {
+		"_postman_id": "64c28989-a66e-4599-add9-ce710e30881c",
+		"name": "Innaly Hotel",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "39399619",
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-64c28989-a66e-4599-add9-ce710e30881c?action=share&source=collection_link&creator=39399619"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"john\",\r\n    \"password\": \"password123\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{URL}}/api/auth/login",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/11111111-1111-1111-1111-111111111111",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"11111111-1111-1111-1111-111111111111"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User By Username",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/username/admin",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"username",
+								"admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User By Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/email/admin@innaly.com",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"email",
+								"admin@innaly.com"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Users By Name",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/name/admin",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"name",
+								"admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Users By Role",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/role/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"role",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Users By Active Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/active/true",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"active",
+								"true"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"email\": \"daniel@innaly.com\",\n    \"phone\": \"1234567890\",\n    \"password\": \"password123\",\n    \"role_id\": \"1\",\n    \"is_active\": true,\n    \"username\": \"daniel\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/user/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/11111111-1111-1111-1111-111111111111",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"11111111-1111-1111-1111-111111111111"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Password By User ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/user/password/bc444d01-e688-4131-9620-dcbc5e984cb0",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"password",
+								"bc444d01-e688-4131-9620-dcbc5e984cb0"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Daniel\",\n    \"last_name\": \"Pedroza\",\n    \"email\": \"daniel@innaly.com\",\n    \"phone\": \"1234567890\",\n    \"password\": \"123456\",\n    \"role_id\": \"1\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/user/bc444d01-e688-4131-9620-dcbc5e984cb0",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"bc444d01-e688-4131-9620-dcbc5e984cb0"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Set User Active Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "true"
+						},
+						"url": {
+							"raw": "{{URL}}/api/user/bc444d01-e688-4131-9620-dcbc5e984cb0/active",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"user",
+								"bc444d01-e688-4131-9620-dcbc5e984cb0",
+								"active"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Room",
+			"item": [
+				{
+					"name": "Get All Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room By Number",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/102",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"102"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Floor",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/floor/2",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"floor",
+								"2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Type",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/type/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"type",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/status/available",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"status",
+								"available"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Room",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"room_type_id\": 1,\n    \"room_number\": \"111\",\n    \"floor\": 1,\n    \"status\": \"available\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/room/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"cleaning\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/room/2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/room/2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"room",
+								"2b8ea6af-0b6c-4cee-8c26-5deae7fd81bd"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RoomType",
+			"item": [
+				{
+					"name": "Get All Room Types",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room Type By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Room Types By Criteria",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/search/?capacity=2&max_price=1000",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"search",
+								""
+							],
+							"query": [
+								{
+									"key": "capacity",
+									"value": "2"
+								},
+								{
+									"key": "max_price",
+									"value": "1000"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Room Type",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Suite\",\n    \"description\": \"Luxury suite\",\n    \"base_price\": 1500,\n    \"capacity\": 4,\n    \"amenities\": \"Jacuzzi,TV,WiFi\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/roomtype/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room Type",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Suite Deluxe\",\n    \"base_price\": 1800\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/roomtype/1",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room Type",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/roomtype/3",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"roomtype",
+								"3"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payment",
+			"item": [
+				{
+					"name": "Get All Payments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payments By Booking",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/booking/99999999-9999-9999-9999-999999999999",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"booking",
+								"99999999-9999-9999-9999-999999999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Method",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/method/credit_card",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"method",
+								"credit_card"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/status/completed",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"status",
+								"completed"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Amount Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/amount/?min_amount=100&max_amount=500",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"amount",
+								""
+							],
+							"query": [
+								{
+									"key": "min_amount",
+									"value": "100"
+								},
+								{
+									"key": "max_amount",
+									"value": "500"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"booking_id\": \"99999999-9999-9999-9999-999999999999\",\n    \"method\": \"credit_card\",\n    \"status\": \"completed\",\n    \"amount\": 250.00,\n    \"details\": \"Visa ending 1234\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/payment/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Payment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"booking_id\": \"99999999-9999-9999-9999-999999999999\",\n    \"method\": \"credit_card\",\n    \"status\": \"completed\",\n    \"amount\": 250.00,\n    \"details\": \"Visa ending 4949\",\n    \"transaction_id\": \"TX654321\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/payment/update/e6bf3d96-872f-449c-9409-d88e081cea77",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"update",
+								"e6bf3d96-872f-449c-9409-d88e081cea77"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Payment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/cccccccc-cccc-cccc-cccc-cccccccccccc",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"cccccccc-cccc-cccc-cccc-cccccccccccc"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Guest",
+			"item": [
+				{
+					"name": "Get All Guests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Guest By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Guests By Name",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/name/eva",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"name",
+								"eva"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Guests By Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/contact/david@guest.com",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"contact",
+								"david@guest.com"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Guest",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Juan\",\n    \"last_name\": \"Perez\",\n    \"email\": \"juan@email.com\",\n    \"phone\": \"1234567890\",\n    \"birthdate\": \"1990-01-01\",\n    \"address\": \"Calle Falsa 123\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/guest/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Guest",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Daniel\",\n    \"last_name\": \"Pedroza\",\n    \"email\": \"daniel.pedroza@email.com\",\n    \"phone\": \"0987654321\",\n    \"birthdate\": \"1990-01-01\",\n    \"address\": \"Calle Nueva 456\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Guest",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/guest/be4b7bea-ec1b-493f-85dd-e9335f9587de",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"guest",
+								"be4b7bea-ec1b-493f-85dd-e9335f9587de"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Booking",
+			"item": [
+				{
+					"name": "Get All Bookings",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Booking By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/99999999-9999-9999-9999-999999999999",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"99999999-9999-9999-9999-999999999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Guest",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/guest/44444444-4444-4444-4444-444444444444",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"guest",
+								"44444444-4444-4444-4444-444444444444"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Room",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/room/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"room",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/status/confirmed",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"status",
+								"confirmed"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Bookings By Dates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/dates/?start_date=2025-07-01&end_date=2025-07-31",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"dates",
+								""
+							],
+							"query": [
+								{
+									"key": "start_date",
+									"value": "2025-07-01"
+								},
+								{
+									"key": "end_date",
+									"value": "2025-07-31"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"guest_id\": \"55555555-5555-5555-5555-555555555555\",\n    \"room_id\": \"77777777-7777-7777-7777-777777777777\",\n    \"source\": \"website\",\n    \"status\": \"confirmed\",\n    \"check_in\": \"2024-06-01\",\n    \"check_out\": \"2024-06-05\",\n    \"adults\": 2,\n    \"children\": 1,\n    \"special_requests\": \"Late check-in\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/bookings/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Booking",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"check_in\": \"2024-06-02\",\n    \"check_out\": \"2024-06-06\",\n    \"status\": \"completed\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059/cancel",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Booking",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/bookings/136d8de7-542f-4ebc-ad45-5bd51a7a4059",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"136d8de7-542f-4ebc-ad45-5bd51a7a4059"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "FileStorage",
+			"item": [
+				{
+					"name": "Get Profile Photo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile Photo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/danie/Downloads/concept-1868728_1280.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": null,
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Profile Photo",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/profile-photo/33333333-3333-3333-3333-333333333333",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"profile-photo",
+								"33333333-3333-3333-3333-333333333333"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room Photos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Room Photo",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/danie/Downloads/Charly[1] (1).png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Multiple Room Photos",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "files",
+									"value": "",
+									"type": "file"
+								},
+								{
+									"key": "files",
+									"value": "",
+									"type": "file"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos-multi/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos-multi",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room Photo",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666",
+								"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Room Photos",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/room-photos/66666666-6666-6666-6666-666666666666",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"room-photos",
+								"66666666-6666-6666-6666-666666666666"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Serve File",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/filestorage/f2cb7369-4d6e-4d05-8942-33054e9b1270",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"filestorage",
+								"f2cb7369-4d6e-4d05-8942-33054e9b1270"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Hello Innaly",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{URL}}",
+					"host": [
+						"{{URL}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

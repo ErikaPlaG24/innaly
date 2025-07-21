@@ -1,13 +1,10 @@
 def getAllUsers(pool):
     """
-    Retrieve all users from the database.
-    
-    :param db: Database connection object.
-    :return: List of all users.
+    Retrieve all active users from the database.
     """
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users")
+    cursor.execute("SELECT * FROM users WHERE is_active = TRUE")
     users = cursor.fetchall()
     cursor.close()
     db.close()
@@ -39,18 +36,30 @@ def getUserByUsername(pool, username):
 
 def searchUsersByName(pool, name):
     """
-    Search users by first name or last name.
+    Search active users by first name or last name.
     """
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
     cursor.execute(
-        "SELECT * FROM users WHERE first_name LIKE %s OR last_name LIKE %s",
+        "SELECT * FROM users WHERE (first_name LIKE %s OR last_name LIKE %s) AND is_active = TRUE",
         (f"%{name}%", f"%{name}%")
     )
     users = cursor.fetchall()
     cursor.close()
     db.close()
     return users
+
+def getUserByEmail(pool, email):
+    """
+    Retrieve a user by their email.
+    """
+    db = pool.get_connection()
+    cursor = db.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+    user = cursor.fetchone()
+    cursor.close()
+    db.close()
+    return user
 
 def getPasswordByUserId(pool, user_id):
     """
@@ -66,11 +75,11 @@ def getPasswordByUserId(pool, user_id):
 
 def searchUsersByEmail(pool, email):
     """
-    Search users by email.
+    Search active users by email.
     """
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+    cursor.execute("SELECT * FROM users WHERE email = %s AND is_active = TRUE", (email,))
     users = cursor.fetchall()
     cursor.close()
     db.close()
@@ -78,11 +87,11 @@ def searchUsersByEmail(pool, email):
 
 def getUsersByRole(pool, role_id):
     """
-    Get users by role_id.
+    Get active users by role_id.
     """
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users WHERE role_id = %s", (role_id,))
+    cursor.execute("SELECT * FROM users WHERE role_id = %s AND is_active = TRUE", (role_id,))
     users = cursor.fetchall()
     cursor.close()
     db.close()
@@ -100,7 +109,7 @@ def getUsersByActiveStatus(pool, is_active):
     db.close()
     return users
 
-def insertUser(pool, first_name, last_name, email, phone, password, role_id, is_active=True):
+def insertUser(pool, first_name, last_name, email, phone, password, role_id, username, is_active=True):
     """
     Insert a new user.
     """
@@ -109,8 +118,8 @@ def insertUser(pool, first_name, last_name, email, phone, password, role_id, is_
     import uuid
     user_id = str(uuid.uuid4())
     cursor.execute(
-        "INSERT INTO users (user_id, first_name, last_name, email, phone, password, role_id, is_active) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-        (user_id, first_name, last_name, email, phone, password, role_id, is_active)
+        "INSERT INTO users (user_id, first_name, last_name, email, phone, password, role_id, username, is_active) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (user_id, first_name, last_name, email, phone, password, role_id, username, is_active)
     )
     db.commit()
     cursor.close()

@@ -1,12 +1,6 @@
-from helpers.token import *
-from helpers.token import *
 from http_responses.errors import *
-from helpers.hash import *
 from database.consultas.users import *
 import os
-
-REFRESH_TOKEN_RENEW_HOURS = int(os.getenv("REFRESH_TOKEN_RENEW_HOURS", 36))
-
 
 ################################################################################################## LOGIN
 """

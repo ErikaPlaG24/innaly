@@ -89,7 +89,7 @@ CREATE TABLE bookings (
 CREATE TABLE payments (
     payment_id CHAR(36) PRIMARY KEY,
     booking_id CHAR(36) NOT NULL,
-    method ENUM('credit_card','paypal','transfer','cash') NOT NULL,
+    method ENUM('credit_card','debit_card','paypal','transfer','cash') NOT NULL,
     status ENUM('pending','completed','refunded','failed') NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     details TEXT,

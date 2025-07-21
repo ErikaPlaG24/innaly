@@ -65,11 +65,20 @@ def insertPayment(pool, booking_id, method, status, amount, details=None, transa
     cursor = db.cursor()
     import uuid
     payment_id = str(uuid.uuid4())
+    # Ensure details and transaction_id are not None if column doesn't accept NULL
     cursor.execute(
         """INSERT INTO payments 
         (payment_id, booking_id, method, status, amount, details, transaction_id) 
         VALUES (%s, %s, %s, %s, %s, %s, %s)""",
-        (payment_id, booking_id, method, status, amount, details, transaction_id)
+        (
+            payment_id,
+            booking_id,
+            method,
+            status,
+            amount,
+            details if details is not None else "",
+            transaction_id if transaction_id is not None else "",
+        )
     )
     db.commit()
     cursor.close()
@@ -88,23 +97,6 @@ def updatePaymentStatus(pool, payment_id, status):
     cursor.close()
     db.close()
 
-def registerRefund(pool, booking_id, amount, details=None):
-    """Registrar reembolso"""
-    db = pool.get_connection()
-    cursor = db.cursor()
-    import uuid
-    payment_id = str(uuid.uuid4())
-    cursor.execute(
-        """INSERT INTO payments 
-        (payment_id, booking_id, method, status, amount, details) 
-        VALUES (%s, %s, 'refund', 'completed', %s, %s)""",
-        (payment_id, booking_id, -abs(amount), details)
-    )
-    db.commit()
-    cursor.close()
-    db.close()
-    return payment_id
-
 def deletePayment(pool, payment_id):
     """Eliminar un pago (solo para corrección de errores)"""
     db = pool.get_connection()
@@ -115,3 +107,30 @@ def deletePayment(pool, payment_id):
     cursor.close()
     db.close()
     return affected_rows > 0
+
+def updatePayment(pool, payment_id, booking_id, method, status, amount, details=None, transaction_id=None):
+    """Actualizar todos los campos de un pago"""
+    db = pool.get_connection()
+    cursor = db.cursor()
+    cursor.execute(
+        """UPDATE payments SET
+            booking_id = %s,
+            method = %s,
+            status = %s,
+            amount = %s,
+            details = %s,
+            transaction_id = %s
+        WHERE payment_id = %s""",
+        (
+            booking_id,
+            method,
+            status,
+            amount,
+            details if details is not None else "",
+            transaction_id if transaction_id is not None else "",
+            payment_id
+        )
+    )
+    db.commit()
+    cursor.close()
+    db.close()

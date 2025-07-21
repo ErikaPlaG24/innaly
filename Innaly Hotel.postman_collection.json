@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "ef32df4f-87c3-435a-82ed-9b86865aa9a5",
+		"_postman_id": "184abd00-d2ca-422e-bb92-1dcbfbc1bc72",
 		"name": "Innaly Hotel",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "39399619",
-		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-ef32df4f-87c3-435a-82ed-9b86865aa9a5?action=share&source=collection_link&creator=39399619"
+		"_collection_link": "https://test44-1110.postman.co/workspace/Innaly~8838a272-3e1e-4895-89df-d2876049fdd2/collection/39399619-184abd00-d2ca-422e-bb92-1dcbfbc1bc72?action=share&source=collection_link&creator=39399619"
 	},
 	"item": [
 		{
@@ -645,6 +645,196 @@
 								"api",
 								"roomtype",
 								"3"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payment",
+			"item": [
+				{
+					"name": "Get All Payments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payments By Booking",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/booking/99999999-9999-9999-9999-999999999999",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"booking",
+								"99999999-9999-9999-9999-999999999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Method",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/method/credit_card",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"method",
+								"credit_card"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/status/completed",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"status",
+								"completed"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Payments By Amount Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/amount/?min_amount=100&max_amount=500",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"amount",
+								""
+							],
+							"query": [
+								{
+									"key": "min_amount",
+									"value": "100"
+								},
+								{
+									"key": "max_amount",
+									"value": "500"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"booking_id\": \"99999999-9999-9999-9999-999999999999\",\n    \"method\": \"credit_card\",\n    \"status\": \"completed\",\n    \"amount\": 250.00,\n    \"details\": \"Visa ending 1234\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/payment/",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Payment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"booking_id\": \"99999999-9999-9999-9999-999999999999\",\n    \"method\": \"credit_card\",\n    \"status\": \"completed\",\n    \"amount\": 250.00,\n    \"details\": \"Visa ending 4949\",\n    \"transaction_id\": \"TX654321\"\n}"
+						},
+						"url": {
+							"raw": "{{URL}}/api/payment/update/e6bf3d96-872f-449c-9409-d88e081cea77",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"update",
+								"e6bf3d96-872f-449c-9409-d88e081cea77"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Payment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{URL}}/api/payment/cccccccc-cccc-cccc-cccc-cccccccccccc",
+							"host": [
+								"{{URL}}"
+							],
+							"path": [
+								"api",
+								"payment",
+								"cccccccc-cccc-cccc-cccc-cccccccccccc"
 							]
 						}
 					},

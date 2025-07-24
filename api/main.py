@@ -4,6 +4,7 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__)))
 sys.path.append(root_dir)
 #########################################################################################################################
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from database.connection import connect_to_database
 
@@ -14,6 +15,15 @@ api_port = os.getenv("API_PORT")
 print(f"Starting Innaly API on port {api_port}...")
 
 app = FastAPI()
+
+# Permitir CORS para localhost
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost", "http://localhost:3000", "http://127.0.0.1", "http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Connect to the database and get the pool
 db_pool = connect_to_database()

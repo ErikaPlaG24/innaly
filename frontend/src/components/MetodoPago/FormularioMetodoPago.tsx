@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react';
 import { Paper, Typography, Container } from '@mui/material';
+import { useRouter } from 'next/navigation';
 import MetodoPago from '@/components/MetodoPago/MetodoPago';
 import SiguienteButton from '@/components/MetodoPago/SiguienteButton';
 
@@ -11,6 +12,7 @@ interface FormData {
 }
 
 export default function FormularioMetodoPago() {
+  const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     numeroTarjeta: '',
     fechaCaducidad: '',
@@ -59,17 +61,16 @@ export default function FormularioMetodoPago() {
       return;
     }
 
-    // Mostrar datos del método de pago (sin mostrar datos sensibles completos)
-    console.log('Datos del método de pago:', {
+    // Guardar datos del método de pago (sin datos sensibles)
+    const metodoPago = {
       numeroTarjeta: `****-****-****-${numeroLimpio.slice(-4)}`,
       fechaCaducidad: formData.fechaCaducidad,
-      cvv: '***'
-    });
+      tipoTarjeta: 'Visa' // Podrías detectar esto basado en el número
+    };
+    localStorage.setItem('metodoPago', JSON.stringify(metodoPago));
 
-    alert(`¡Método de pago válido!\n\n` + 
-          `Tarjeta: ****-****-****-${numeroLimpio.slice(-4)}\n` +
-          `Fecha: ${formData.fechaCaducidad}\n` +
-          `Procesando pago...`);
+    // Navegar a la confirmación
+    router.push('/customer/confirmacionReserva');
   };
 
   const isFormValid = () => {

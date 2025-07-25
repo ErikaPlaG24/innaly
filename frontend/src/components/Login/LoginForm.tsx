@@ -1,6 +1,7 @@
 'use client'
 import { TextField, Button, Paper, Typography, Box } from '@mui/material';
 import { useState } from 'react';
+import Link from 'next/link';
 
 export default function LoginForm() {
   const [username, setUsername] = useState('');
@@ -164,7 +165,7 @@ export default function LoginForm() {
                 }
               }}
             >
-              ¿No tienes cuenta? <a href="/register">Regístrate aquí</a>
+              ¿No tienes cuenta? <Link href="/register">Regístrate aquí</Link>
             </Typography>
             <Typography 
               variant="body2" 

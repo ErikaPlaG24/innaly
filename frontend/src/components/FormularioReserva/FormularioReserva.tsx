@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react';
 import { Paper, Typography, Container } from '@mui/material';
+import { useRouter } from 'next/navigation';
 import DatosPersonales from '@/components/FormularioReserva/DatosPersonales';
 import SiguienteButton from '@/components/FormularioReserva/SiguienteButton';
 
@@ -11,6 +12,7 @@ interface FormData {
 }
 
 export default function FormularioReserva() {
+  const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     nombre: '',
     apellidos: '',
@@ -25,10 +27,23 @@ export default function FormularioReserva() {
   };
 
   const handleSiguiente = () => {
-    // Aquí puedes agregar la lógica para el siguiente paso
-    console.log('Datos del formulario:', formData);
-    // Por ejemplo, navegar a la siguiente página o mostrar el siguiente paso
-    alert('Función "Siguiente" - Datos: ' + JSON.stringify(formData, null, 2));
+    if (!isFormValid) {
+      alert('Por favor completa todos los campos');
+      return;
+    }
+
+    // Validación básica de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      alert('Por favor ingresa un email válido');
+      return;
+    }
+
+    // Guardar datos en localStorage
+    localStorage.setItem('datosPersonales', JSON.stringify(formData));
+    
+    // Navegar al siguiente paso
+    router.push('/customer/metodoPago');
   };
 
   const isFormValid = formData.nombre.trim() && formData.apellidos.trim() && formData.email.trim();

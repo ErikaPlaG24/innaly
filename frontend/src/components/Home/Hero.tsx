@@ -1,5 +1,6 @@
 'use client'
 import { Button } from '@mui/material';
+import Link from 'next/link';
 import BookingForm from '@/components/Home/BookingForm'
 
 export default function Hero() {
@@ -27,25 +28,27 @@ export default function Hero() {
           <br />
           y servicios exclusivos para hacer de tu estadía algo especial
         </p>
-        <Button 
-          variant="contained" 
-          size="large"
-          sx={{ 
-            backgroundColor: '#1976d2',
-            px: 4,
-            py: 1.5,
-            fontSize: '18px',
-            fontWeight: 600,
-            textTransform: 'none',
-            borderRadius: '8px',
-            zIndex: 10,
-            '&:hover': {
-              backgroundColor: '#1565c0'
-            }
-          }}
-        >
-          Reservar ahora
-        </Button>
+        <Link href="/customer/rooms" passHref>
+          <Button 
+            variant="contained" 
+            size="large"
+            sx={{ 
+              backgroundColor: '#1976d2',
+              px: 4,
+              py: 1.5,
+              fontSize: '18px',
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: '8px',
+              zIndex: 10,
+              '&:hover': {
+                backgroundColor: '#1565c0'
+              }
+            }}
+          >
+            Reservar ahora
+          </Button>
+        </Link>
       </div>
       <BookingForm />
     </section>

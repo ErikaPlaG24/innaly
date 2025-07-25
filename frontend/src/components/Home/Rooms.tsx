@@ -1,6 +1,7 @@
 'use client'
 import { Button } from '@mui/material';
 import { Star } from '@mui/icons-material';
+import Link from 'next/link';
 
 const rooms = [
   { 
@@ -93,24 +94,26 @@ export default function Rooms() {
                     </span>
                   </div>
                   
-                  <Button 
-                    variant="contained" 
-                    size="medium"
-                    sx={{ 
-                      backgroundColor: '#1976d2',
-                      px: 3,
-                      py: 1,
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      textTransform: 'none',
-                      borderRadius: '8px',
-                      '&:hover': {
-                        backgroundColor: '#1565c0'
-                      }
-                    }}
-                  >
-                    Reservar ahora
-                  </Button>
+                  <Link href="/customer/rooms" passHref>
+                    <Button 
+                      variant="contained" 
+                      size="medium"
+                      sx={{ 
+                        backgroundColor: '#1976d2',
+                        px: 3,
+                        py: 1,
+                        fontSize: '14px',
+                        fontWeight: 600,
+                        textTransform: 'none',
+                        borderRadius: '8px',
+                        '&:hover': {
+                          backgroundColor: '#1565c0'
+                        }
+                      }}
+                    >
+                      Reservar ahora
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </div>

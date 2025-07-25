@@ -1,6 +1,7 @@
 'use client'
 import { Button, Box } from '@mui/material';
-import { Print, Save } from '@mui/icons-material';
+import { Print, Save, Visibility } from '@mui/icons-material';
+import Link from 'next/link';
 
 interface BotonesAccionProps {
   onImprimir: () => void;
@@ -69,6 +70,33 @@ export default function BotonesAccion({ onImprimir, onGuardar }: BotonesAccionPr
       >
         Guardar
       </Button>
+
+      <Link href="/customer/mis-reservas" passHref>
+        <Button 
+          variant="outlined"
+          size="medium"
+          startIcon={<Visibility />}
+          sx={{ 
+            color: '#1976d2',
+            borderColor: '#1976d2',
+            px: 4,
+            py: 1,
+            fontSize: '14px',
+            fontWeight: 600,
+            textTransform: 'none',
+            borderRadius: '20px',
+            minWidth: '140px',
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              backgroundColor: 'rgba(25, 118, 210, 0.1)',
+              borderColor: '#1565c0',
+              transform: 'translateY(-2px)'
+            }
+          }}
+        >
+          Ver mis reservas
+        </Button>
+      </Link>
     </Box>
   );
 }

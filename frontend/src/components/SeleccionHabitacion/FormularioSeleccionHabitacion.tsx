@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react';
 import { Paper, Typography, Container } from '@mui/material';
+import { useRouter } from 'next/navigation';
 import SeleccionHabitacionFechas from '@/components/SeleccionHabitacion/SeleccionHabitacionFechas';
 import SiguienteButton from '@/components/SeleccionHabitacion/SiguienteButton';
 
@@ -11,6 +12,7 @@ interface FormData {
 }
 
 export default function FormularioSeleccionHabitacion() {
+  const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     tipoHabitacion: '',
     fechaLlegada: '',
@@ -42,12 +44,11 @@ export default function FormularioSeleccionHabitacion() {
       }
     }
 
-    // Mostrar datos seleccionados
-    console.log('Datos de selección:', formData);
-    alert(`Selección completada:\n\n` + 
-          `Tipo de habitación: ${formData.tipoHabitacion}\n` +
-          `Fecha de llegada: ${formData.fechaLlegada}\n` +
-          `Fecha de salida: ${formData.fechaSalida}`);
+    // Guardar datos en localStorage
+    localStorage.setItem('seleccionHabitacion', JSON.stringify(formData));
+    
+    // Navegar al siguiente paso
+    router.push('/customer/formularioReserva');
   };
 
   const isFormValid = formData.tipoHabitacion && formData.fechaLlegada && formData.fechaSalida;

@@ -1,15 +1,22 @@
 import { Box } from '@mui/material';
-import DashboardLayout from '@/components/Dashboard/DashboardLayout'
+import { AdminLayout } from '@/components/Admin';
 import DashboardHeader from '@/components/Dashboard/DashboardHeader'
 import DashboardStats from '@/components/Dashboard/DashboardStats'
 import DashboardGrid from '@/components/Dashboard/DashboardGrid'
 
 export default function DashboardPage() {
+  const breadcrumbItems = [
+    { label: 'Admin/Staff' },
+    { label: 'Dashboard' }
+  ];
+
   return (
-    <DashboardLayout>
+    <AdminLayout 
+      breadcrumbItems={breadcrumbItems}
+      showHeader={false}
+    >
       <DashboardHeader />
       <Box sx={{ 
-        p: 4, 
         width: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -18,6 +25,6 @@ export default function DashboardPage() {
         <DashboardStats />
         <DashboardGrid />
       </Box>
-    </DashboardLayout>
+    </AdminLayout>
   );
 }

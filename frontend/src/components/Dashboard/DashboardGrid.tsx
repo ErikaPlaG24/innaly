@@ -14,37 +14,37 @@ const gridItems = [
   {
     title: 'Reservas',
     icon: <ReservasIcon sx={{ fontSize: 48, color: '#1976d2' }} />,
-    href: '/dashboard/reservas',
+    href: '/admin/bookings',
     color: '#1976d2'
   },
   {
     title: 'Habitaciones',
     icon: <HabitacionesIcon sx={{ fontSize: 48, color: '#2e7d32' }} />,
-    href: '/dashboard/habitaciones',
+    href: '/admin/roomslist',
     color: '#2e7d32'
   },
   {
     title: 'Pagos',
     icon: <PagosIcon sx={{ fontSize: 48, color: '#ed6c02' }} />,
-    href: '/dashboard/pagos',
+    href: '/admin/payments',
     color: '#ed6c02'
   },
   {
     title: 'Mantenimiento',
     icon: <MantenimientoIcon sx={{ fontSize: 48, color: '#9c27b0' }} />,
-    href: '/dashboard/mantenimiento',
+    href: '/admin/gestionMantenimiento',
     color: '#9c27b0'
   },
   {
     title: 'Reportes',
     icon: <ReportesIcon sx={{ fontSize: 48, color: '#f57c00' }} />,
-    href: '/dashboard/reportes',
+    href: '/admin/reports',
     color: '#f57c00'
   },
   {
     title: 'Staff',
     icon: <StaffIcon sx={{ fontSize: 48, color: '#d32f2f' }} />,
-    href: '/dashboard/staff',
+    href: '/admin/staff',
     color: '#d32f2f'
   }
 ];

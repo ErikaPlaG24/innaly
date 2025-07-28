@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Container, Box, Tabs, Tab, Paper } from '@mui/material';
 import AdminLayout from '@/components/Admin/AdminLayout';
+import AdminProtectedRoute from '@/components/ProtectedRoute/AdminProtectedRoute';
 import RoomsListHeader from '@/components/RoomsList/RoomsListHeader';
 import RoomsFilters from '@/components/RoomsList/RoomsFilters';
 import RoomsTable from '@/components/RoomsList/RoomsTable';
@@ -77,36 +78,41 @@ export default function RoomsListPage() {
 
   if (roomsLoading || roomTypesLoading) {
     return (
-      <AdminLayout 
-        title=""
-        breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Habitaciones' }]}
-      >
-        <Container maxWidth="xl" sx={{ py: 3 }}>
-          <div>Cargando datos...</div>
-        </Container>
-      </AdminLayout>
+      <AdminProtectedRoute>
+        <AdminLayout 
+          title=""
+          breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Habitaciones' }]}
+        >
+          <Container maxWidth="xl" sx={{ py: 3 }}>
+            <div>Cargando datos...</div>
+          </Container>
+        </AdminLayout>
+      </AdminProtectedRoute>
     );
   }
 
   if (roomsError || roomTypesError) {
     return (
+      <AdminProtectedRoute>
+        <AdminLayout 
+          title=""
+          breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Habitaciones' }]}
+        >
+          <Container maxWidth="xl" sx={{ py: 3 }}>
+            <div>Error al cargar los datos</div>
+          </Container>
+        </AdminLayout>
+      </AdminProtectedRoute>
+    );
+  }
+
+  return (
+    <AdminProtectedRoute>
       <AdminLayout 
         title=""
         breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Habitaciones' }]}
       >
         <Container maxWidth="xl" sx={{ py: 3 }}>
-          <div>Error al cargar los datos</div>
-        </Container>
-      </AdminLayout>
-    );
-  }
-
-  return (
-    <AdminLayout 
-      title=""
-      breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Habitaciones' }]}
-    >
-      <Container maxWidth="xl" sx={{ py: 3 }}>
         {/* Pestañas para navegación */}
         <Paper sx={{ mb: 3 }}>
           <Tabs 
@@ -168,5 +174,6 @@ export default function RoomsListPage() {
         )}
       </Container>
     </AdminLayout>
+    </AdminProtectedRoute>
   );
 }

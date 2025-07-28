@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Container, Box } from '@mui/material';
 import AdminLayout from '@/components/Admin/AdminLayout';
+import AdminProtectedRoute from '@/components/ProtectedRoute/AdminProtectedRoute';
 import StaffRolesHeader from '@/components/StaffRoles/StaffRolesHeader';
 import StaffTable from '@/components/StaffRoles/StaffTable';
 import RolesTable from '@/components/StaffRoles/RolesTable';
@@ -16,27 +17,29 @@ function StaffPage() {
   const users = Array.isArray(usersData) ? usersData : (usersData as any)?.users || [];
 
   return (
-    <AdminLayout 
-      title=""
-      breadcrumbItems={[{ label: 'Admin' }, { label: 'Personal y Roles' }]}
-    >
-      <Container maxWidth="xl" sx={{ py: 3 }}>
-        <StaffRolesHeader activeTab={activeTab} setActiveTab={setActiveTab} />
-        
-        <Box sx={{ mt: 3 }}>
-          {activeTab === 0 ? (
-            <StaffTable 
-              employees={users} 
-              isLoading={isLoading} 
-              error={error} 
-              onDataChange={refetch}
-            />
-          ) : (
-            <RolesTable />
-          )}
-        </Box>
-      </Container>
-    </AdminLayout>
+    <AdminProtectedRoute>
+      <AdminLayout 
+        title=""
+        breadcrumbItems={[{ label: 'Admin' }, { label: 'Personal y Roles' }]}
+      >
+        <Container maxWidth="xl" sx={{ py: 3 }}>
+          <StaffRolesHeader activeTab={activeTab} setActiveTab={setActiveTab} />
+          
+          <Box sx={{ mt: 3 }}>
+            {activeTab === 0 ? (
+              <StaffTable 
+                employees={users} 
+                isLoading={isLoading} 
+                error={error} 
+                onDataChange={refetch}
+              />
+            ) : (
+              <RolesTable />
+            )}
+          </Box>
+        </Container>
+      </AdminLayout>
+    </AdminProtectedRoute>
   );
 }
 

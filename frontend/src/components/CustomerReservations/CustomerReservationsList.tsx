@@ -1,6 +1,9 @@
 'use client'
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store/store';
+import { useGetBookingsByGuestQuery, useGetRoomByIdQuery, useGetRoomTypeByIdQuery } from '@/store/store';
 import { 
   Hotel, 
   CalendarToday, 
@@ -11,83 +14,98 @@ import {
   Schedule,
   Cancel as CancelIcon
 } from '@mui/icons-material';
+import { Alert, CircularProgress } from '@mui/material';
 
 interface Reservation {
-  id: string;
-  code: string;
-  status: 'Confirmada' | 'Pendiente' | 'Cancelada' | 'Completada';
-  roomType: string;
-  roomNumber: string;
-  checkInDate: string;
-  checkOutDate: string;
-  nights: number;
-  guestName: string;
-  total: number;
-  createdDate: string;
+  booking_id: string;
+  guest_id: string;
+  room_id: string;
+  source: string;
+  status: string;
+  check_in: string;
+  check_out: string;
+  adults: number;
+  children: number;
+  special_requests?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface BookingsResponse {
+  bookings: Reservation[];
+}
+
+interface ReservationWithDetails extends Reservation {
+  roomType?: string;
+  roomNumber?: string;
+  nights?: number;
+  total?: number;
 }
 
 export default function CustomerReservationsList() {
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const { guest } = useSelector((state: RootState) => state.auth);
+  
+  // Obtener las reservas del guest logueado
+  const { 
+    data: bookingsData, 
+    isLoading, 
+    error 
+  } = useGetBookingsByGuestQuery(guest?.guest_id || '', {
+    skip: !guest?.guest_id
+  });
 
-  // Datos de ejemplo de reservas
-  const reservations: Reservation[] = [
-    {
-      id: 'RES-001',
-      code: '#HP2024-78945',
-      status: 'Confirmada',
-      roomType: 'Habitación Deluxe con Vista al Mar',
-      roomNumber: '201',
-      checkInDate: '25 de Julio, 2025',
-      checkOutDate: '30 de Julio, 2025',
-      nights: 5,
-      guestName: 'María González Rodríguez',
-      total: 1221.00,
-      createdDate: '15 de Julio, 2025'
-    },
-    {
-      id: 'RES-002',
-      code: '#HP2024-78946',
-      status: 'Completada',
-      roomType: 'Habitación Superior',
-      roomNumber: '105',
-      checkInDate: '10 de Junio, 2025',
-      checkOutDate: '12 de Junio, 2025',
-      nights: 2,
-      guestName: 'Carlos Mendoza',
-      total: 350.00,
-      createdDate: '1 de Junio, 2025'
-    },
-    {
-      id: 'RES-003',
-      code: '#HP2024-78947',
-      status: 'Pendiente',
-      roomType: 'Suite Presidencial',
-      roomNumber: '301',
-      checkInDate: '15 de Agosto, 2025',
-      checkOutDate: '20 de Agosto, 2025',
-      nights: 5,
-      guestName: 'Ana Rodríguez',
-      total: 1750.00,
-      createdDate: '20 de Julio, 2025'
-    },
-    {
-      id: 'RES-004',
-      code: '#HP2024-78948',
-      status: 'Cancelada',
-      roomType: 'Habitación Familiar',
-      roomNumber: '102',
-      checkInDate: '5 de Mayo, 2025',
-      checkOutDate: '8 de Mayo, 2025',
-      nights: 3,
-      guestName: 'Pedro González',
-      total: 660.00,
-      createdDate: '20 de Abril, 2025'
-    }
-  ];
+  // Función auxiliar para obtener detalles de habitación
+  const useRoomDetails = (roomId: string) => {
+    const { data: roomData } = useGetRoomByIdQuery(roomId || '', { skip: !roomId });
+    const { data: roomTypeData } = useGetRoomTypeByIdQuery(
+      roomData?.room?.room_type_id || '', 
+      { skip: !roomData?.room?.room_type_id }
+    );
+    return { roomData, roomTypeData };
+  };
+
+  // Procesar las reservas para añadir detalles de habitación
+  const processedReservations: ReservationWithDetails[] = useMemo(() => {
+    // Manejar tanto el formato array directo como el formato objeto con bookings
+    const bookings = bookingsData?.bookings || bookingsData || [];
+    if (!Array.isArray(bookings)) return [];
+    
+    return bookings.map((booking: Reservation) => {
+      const checkInDate = new Date(booking.check_in);
+      const checkOutDate = new Date(booking.check_out);
+      const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      return {
+        ...booking,
+        nights,
+        total: 0 // Se puede calcular con base de datos de payments o room_types
+      };
+    });
+  }, [bookingsData]);
 
   const filteredReservations = selectedFilter === 'all' 
-    ? reservations 
-    : reservations.filter(reservation => reservation.status.toLowerCase() === selectedFilter);
+    ? processedReservations 
+    : processedReservations.filter(reservation => {
+        const normalizedStatus = normalizeStatus(reservation.status).toLowerCase();
+        return normalizedStatus === selectedFilter;
+      });
+
+  // Función para normalizar el estado del backend al formato de la UI
+  const normalizeStatus = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'confirmed':
+        return 'Confirmada';
+      case 'pending':
+        return 'Pendiente';
+      case 'cancelled':
+        return 'Cancelada';
+      case 'completed':
+        return 'Completada';
+      default:
+        return 'Pendiente';
+    }
+  };
 
   const filters = [
     { id: 'all', label: 'Todas las reservas' },
@@ -98,7 +116,8 @@ export default function CustomerReservationsList() {
   ];
 
   const getStatusColor = (status: string) => {
-    switch (status) {
+    const normalizedStatus = normalizeStatus(status);
+    switch (normalizedStatus) {
       case 'Confirmada':
         return 'bg-green-500 text-white';
       case 'Pendiente':
@@ -113,7 +132,8 @@ export default function CustomerReservationsList() {
   };
 
   const getStatusIcon = (status: string) => {
-    switch (status) {
+    const normalizedStatus = normalizeStatus(status);
+    switch (normalizedStatus) {
       case 'Confirmada':
         return <CheckCircle className="w-4 h-4" />;
       case 'Pendiente':
@@ -126,6 +146,101 @@ export default function CustomerReservationsList() {
         return <Schedule className="w-4 h-4" />;
     }
   };
+
+  // Función para formatear fechas
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  // Componente para mostrar detalles de habitación
+  const RoomDetails = ({ roomId }: { roomId: string }) => {
+    const { data: roomData } = useGetRoomByIdQuery(roomId);
+    const { data: roomTypeData } = useGetRoomTypeByIdQuery(
+      roomData?.room?.room_type_id || '', 
+      { skip: !roomData?.room?.room_type_id }
+    );
+
+    return (
+      <>
+        <span className="text-white font-semibold">
+          {roomTypeData?.room_type?.name || 'Habitación'}
+        </span>
+        <p className="text-blue-200 ml-6">
+          Habitación #{roomData?.room?.room_number || 'N/A'}
+        </p>
+      </>
+    );
+  };
+
+  // Mostrar loading
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center py-16">
+            <CircularProgress sx={{ color: 'white', mb: 3 }} size={60} />
+            <h3 className="text-2xl font-bold text-white mb-4">
+              Cargando tus reservas...
+            </h3>
+            <p className="text-blue-200">
+              Por favor espera mientras obtenemos tu información
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Mostrar error
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center py-16">
+            <Alert severity="error" sx={{ mb: 4, borderRadius: '12px' }}>
+              Error al cargar las reservas. Por favor intenta de nuevo.
+            </Alert>
+            <Link 
+              href="/customer/rooms"
+              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
+            >
+              Ver habitaciones disponibles
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Si no hay guest logueado
+  if (!guest) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center py-16">
+            <Person className="text-blue-300 mx-auto mb-4" style={{ fontSize: '4rem' }} />
+            <h3 className="text-2xl font-bold text-white mb-4">
+              Debes iniciar sesión
+            </h3>
+            <p className="text-blue-200 mb-8">
+              Para ver tus reservas, debes iniciar sesión en tu cuenta
+            </p>
+            <Link 
+              href="/login"
+              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
+            >
+              Iniciar sesión
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -170,22 +285,22 @@ export default function CustomerReservationsList() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {filteredReservations.map((reservation) => (
             <div
-              key={reservation.id}
+              key={reservation.booking_id}
               className="bg-white/10 backdrop-blur-md rounded-2xl p-6 hover:bg-white/15 transition-all duration-300 border border-white/20"
             >
               {/* Header de la reserva */}
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-white mb-1">
-                    {reservation.code}
+                    #{reservation.booking_id}
                   </h3>
                   <p className="text-blue-200 text-sm">
-                    Creada el {reservation.createdDate}
+                    Creada el {formatDate(reservation.created_at)}
                   </p>
                 </div>
                 <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(reservation.status)}`}>
                   {getStatusIcon(reservation.status)}
-                  {reservation.status}
+                  {normalizeStatus(reservation.status)}
                 </div>
               </div>
 
@@ -193,11 +308,8 @@ export default function CustomerReservationsList() {
               <div className="mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Hotel className="text-blue-300" fontSize="small" />
-                  <span className="text-white font-semibold">{reservation.roomType}</span>
+                  <RoomDetails roomId={reservation.room_id} />
                 </div>
-                <p className="text-blue-200 ml-6">
-                  Habitación #{reservation.roomNumber}
-                </p>
               </div>
 
               {/* Fechas */}
@@ -207,41 +319,58 @@ export default function CustomerReservationsList() {
                   <span className="text-white font-semibold">Fechas de estadía</span>
                 </div>
                 <div className="ml-6 text-blue-200">
-                  <p>{reservation.checkInDate} - {reservation.checkOutDate}</p>
-                  <p className="text-sm">{reservation.nights} noche{reservation.nights > 1 ? 's' : ''}</p>
+                  <p>{formatDate(reservation.check_in)} - {formatDate(reservation.check_out)}</p>
+                  <p className="text-sm">{reservation.nights} noche{(reservation.nights || 0) > 1 ? 's' : ''}</p>
                 </div>
               </div>
 
-              {/* Huésped principal */}
+              {/* Huéspedes */}
               <div className="mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Person className="text-blue-300" fontSize="small" />
-                  <span className="text-white font-semibold">Huésped principal</span>
+                  <span className="text-white font-semibold">Huéspedes</span>
                 </div>
-                <p className="text-blue-200 ml-6">{reservation.guestName}</p>
+                <p className="text-blue-200 ml-6">
+                  {reservation.adults} adulto{reservation.adults > 1 ? 's' : ''}
+                  {reservation.children > 0 && `, ${reservation.children} niño${reservation.children > 1 ? 's' : ''}`}
+                </p>
               </div>
 
-              {/* Total */}
+              {/* Solicitudes especiales */}
+              {reservation.special_requests && (
+                <div className="mb-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-white font-semibold">Solicitudes especiales</span>
+                  </div>
+                  <p className="text-blue-200 ml-6 text-sm italic">
+                    {reservation.special_requests}
+                  </p>
+                </div>
+              )}
+
+              {/* Total - Por ahora comentado hasta que tengamos datos de payment */}
+              {/* 
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-2">
                   <AttachMoney className="text-blue-300" fontSize="small" />
                   <span className="text-white font-semibold">Total pagado</span>
                 </div>
                 <p className="text-white text-xl font-bold ml-6">
-                  ${reservation.total.toLocaleString(undefined, {minimumFractionDigits:2})}
+                  ${(reservation.total || 0).toLocaleString(undefined, {minimumFractionDigits:2})}
                 </p>
               </div>
+              */}
 
               {/* Botón de acción */}
-              <div className="flex gap-3">
+              <div className="flex gap-3 mt-6">
                 <Link 
-                  href={`/customer/reserva/${reservation.id}`}
+                  href={`/customer/reserva/${reservation.booking_id}`}
                   className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2"
                 >
                   <Visibility fontSize="small" />
                   Ver detalles
                 </Link>
-                {reservation.status === 'Confirmada' && (
+                {normalizeStatus(reservation.status) === 'Confirmada' && (
                   <button className="flex-1 text-center bg-red-600/20 hover:bg-red-600/30 text-red-300 font-medium py-3 px-4 rounded-lg transition-colors duration-300 border border-red-400/30">
                     Cancelar
                   </button>

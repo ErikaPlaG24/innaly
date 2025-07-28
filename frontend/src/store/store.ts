@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import authSlice from './slices/authSlice';
 
 // API simple para evitar errores de importación
 export const innalyCoreApi = createApi({
@@ -13,6 +14,19 @@ export const innalyCoreApi = createApi({
   }),
   tagTypes: ['User', 'Room', 'Booking', 'Payment', 'Guest', 'RoomType', 'Role', 'Report'],
   endpoints: (builder) => ({
+    // Auth endpoints
+    login: builder.mutation<any, { email: string; password: string }>({
+      query: (credentials) => ({
+        url: '/auth/login',
+        method: 'POST',
+        body: credentials,
+      }),
+    }),
+    getGuestByEmail: builder.query<any, string>({
+      query: (email) => `/guest/email/${email}`,
+      providesTags: ['Guest'],
+    }),
+    
     // Users
     getAllUsers: builder.query<any[], void>({
       query: () => '/user/',
@@ -152,6 +166,10 @@ export const innalyCoreApi = createApi({
       }),
       invalidatesTags: ['RoomType'],
     }),
+    getRoomTypeById: builder.query<any, string>({
+      query: (id) => `/roomtype/${id}`,
+      providesTags: ['RoomType'],
+    }),
     deleteRoomType: builder.mutation<any, number>({
       query: (id) => ({
         url: `/roomtype/${id}`,
@@ -274,11 +292,61 @@ export const innalyCoreApi = createApi({
       query: () => '/reports/rooms',
       providesTags: ['Report'],
     }),
+    
+    // Customer specific endpoints
+    getAvailableRooms: builder.query<any[], { checkIn: string; checkOut: string; guests?: number }>({
+      query: ({ checkIn, checkOut, guests }) => {
+        const params = new URLSearchParams({
+          check_in: checkIn,
+          check_out: checkOut,
+          ...(guests && { guests: guests.toString() })
+        });
+        return `/room/available?${params}`;
+      },
+      providesTags: ['Room'],
+    }),
+    
+    getRoomsByType: builder.query<any[], number>({
+      query: (typeId) => `/room/type/${typeId}`,
+      providesTags: ['Room'],
+    }),
+    
+    getRoomsByStatus: builder.query<any[], string>({
+      query: (status) => `/room/status/${status}`,
+      providesTags: ['Room'],
+    }),
+    
+    getBookingsByGuest: builder.query<{ bookings: any[] }, string>({
+      query: (guestId) => `/bookings/guest/${guestId}`,
+      providesTags: ['Booking'],
+    }),
+    
+    getBookingsByDate: builder.query<any[], { startDate: string; endDate: string }>({
+      query: ({ startDate, endDate }) => `/bookings/dates/?start_date=${startDate}&end_date=${endDate}`,
+      providesTags: ['Booking'],
+    }),
+    
+    // Guest search endpoints
+    getGuestById: builder.query<any, string>({
+      query: (id) => `/guest/${id}`,
+      providesTags: ['Guest'],
+    }),
+    
+    searchGuestByEmail: builder.query<any[], string>({
+      query: (email) => `/guest/email/${email}`,
+      providesTags: ['Guest'],
+    }),
+    
+    searchGuestByName: builder.query<any[], string>({
+      query: (name) => `/guest/name/${name}`,
+      providesTags: ['Guest'],
+    }),
   }),
 });
 
 export const store = configureStore({
   reducer: {
+    auth: authSlice,
     [innalyCoreApi.reducerPath]: innalyCoreApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -294,6 +362,10 @@ export type AppDispatch = typeof store.dispatch;
 
 // Export hooks
 export const {
+  // Auth
+  useLoginMutation,
+  useGetGuestByEmailQuery,
+  useLazyGetGuestByEmailQuery,
   // Users
   useGetAllUsersQuery,
   useGetUserByIdQuery,
@@ -309,6 +381,7 @@ export const {
   useDeleteRoomMutation,
   // Room Types
   useGetAllRoomTypesQuery,
+  useGetRoomTypeByIdQuery,
   useCreateRoomTypeMutation,
   useUpdateRoomTypeMutation,
   useDeleteRoomTypeMutation,
@@ -341,4 +414,13 @@ export const {
   useGetRevenueReportQuery,
   useGetBookingsReportQuery,
   useGetRoomsReportQuery,
+  // Customer specific
+  useGetAvailableRoomsQuery,
+  useGetRoomsByTypeQuery,
+  useGetRoomsByStatusQuery,
+  useGetBookingsByGuestQuery,
+  useGetBookingsByDateQuery,
+  useGetGuestByIdQuery,
+  useSearchGuestByEmailQuery,
+  useSearchGuestByNameQuery,
 } = innalyCoreApi;

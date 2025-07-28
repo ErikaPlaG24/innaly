@@ -1,24 +1,101 @@
 'use client'
-import { TextField, Button, Paper, Typography, Box } from '@mui/material';
+import { TextField, Button, Paper, Typography, Box, Alert, CircularProgress } from '@mui/material';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useDispatch } from 'react-redux';
 import Link from 'next/link';
+import { useLoginMutation, useLazyGetGuestByEmailQuery } from '@/store/store';
+import { loginStart, loginSuccess, loginFailure } from '@/store/slices/authSlice';
 
 export default function LoginForm() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  const [error, setError] = useState('');
+  
+  const router = useRouter();
+  const dispatch = useDispatch();
+  
+  const [login, { isLoading }] = useLoginMutation();
+  const [triggerGetGuest, { isLoading: isGuestLoading }] = useLazyGetGuestByEmailQuery();
 
   // URL de imagen de hotel para el fondo
   const backgroundImageUrl = 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Aquí puedes manejar la lógica de login
-    console.log('Login attempt:', { username, password });
-    
-    // Simulación de login exitoso - redirigir al dashboard
-    if (username && password) {
-      window.location.href = '/dashboard';
+    setError('');
+
+    if (!formData.email || !formData.password) {
+      setError('Por favor, completa todos los campos');
+      return;
     }
+
+    try {
+      dispatch(loginStart());
+      
+      // Login con email y password
+      const loginResult = await login({
+        email: formData.email.trim(),
+        password: formData.password.trim(),
+      }).unwrap();
+
+      console.log('Login result:', loginResult);
+
+      // Verificar qué tipo de usuario se logueó
+      if (loginResult?.message === "Inicio de sesión exitoso") {
+        if (loginResult?.userType === "staff" && loginResult?.user) {
+          // Es un usuario staff (admin/staff)
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('user_data', JSON.stringify(loginResult.user));
+            localStorage.setItem('user_type', 'staff');
+            localStorage.setItem('auth_token', 'authenticated');
+          }
+
+          dispatch(loginSuccess({
+            user: loginResult.user,
+            userType: 'staff',
+            token: 'authenticated'
+          }));
+
+          // Redirigir al dashboard de admin
+          router.push('/admin/dashboard');
+        } else if (loginResult?.userType === "guest" && loginResult?.guest) {
+          // Es un huésped (guest)
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('guest_data', JSON.stringify(loginResult.guest));
+            localStorage.setItem('user_type', 'guest');
+            localStorage.setItem('auth_token', 'authenticated');
+          }
+
+          dispatch(loginSuccess({
+            guest: loginResult.guest,
+            userType: 'guest',
+            token: 'authenticated'
+          }));
+
+          // Redirigir a la página principal para huéspedes
+          router.push('/');
+        } else {
+          throw new Error('Tipo de usuario no válido');
+        }
+      } else {
+        throw new Error('Credenciales incorrectas');
+      }
+    } catch (err: any) {
+      console.error('Login error:', err);
+      const errorMessage = err?.data?.message || err?.message || 'Error en el inicio de sesión';
+      setError(errorMessage);
+      dispatch(loginFailure(errorMessage));
+    }
+  };
+
+  const handleInputChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: e.target.value
+    }));
   };
 
   return (
@@ -71,14 +148,26 @@ export default function LoginForm() {
           </Box>
 
           {/* Formulario */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            {error && (
+              <Alert 
+                severity="error" 
+                sx={{ 
+                  borderRadius: '12px' 
+                }}
+              >
+                {error}
+              </Alert>
+            )}
+            
             <TextField 
-              label="Usuario" 
+              label="Email" 
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              value={formData.email}
+              onChange={handleInputChange('email')}
               fullWidth
               required
+              disabled={isLoading || isGuestLoading}
               variant="outlined"
               sx={{
                 '& .MuiOutlinedInput-root': {
@@ -94,17 +183,21 @@ export default function LoginForm() {
                 '& .MuiInputLabel-root.Mui-focused': {
                   color: '#1976d2',
                 },
-                mb: 3
+                '& .MuiFormHelperText-root': {
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '0.75rem'
+                }
               }}
             />
             
             <TextField 
               label="Contraseña" 
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={formData.password}
+              onChange={handleInputChange('password')}
               fullWidth
               required
+              disabled={isLoading || isGuestLoading}
               variant="outlined"
               sx={{
                 '& .MuiOutlinedInput-root': {
@@ -119,8 +212,7 @@ export default function LoginForm() {
                 },
                 '& .MuiInputLabel-root.Mui-focused': {
                   color: '#1976d2',
-                },
-                mb: 4
+                }
               }}
             />
             
@@ -129,6 +221,8 @@ export default function LoginForm() {
               variant="contained" 
               fullWidth
               size="large"
+              disabled={isLoading || isGuestLoading}
+              startIcon={(isLoading || isGuestLoading) ? <CircularProgress size={20} color="inherit" /> : null}
               sx={{ 
                 backgroundColor: '#1976d2',
                 py: 1.5,
@@ -142,12 +236,16 @@ export default function LoginForm() {
                   boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
                   transform: 'translateY(-1px)'
                 },
+                '&:disabled': {
+                  backgroundColor: '#ccc',
+                  transform: 'none'
+                },
                 transition: 'all 0.2s ease-in-out'
               }}
             >
-              Iniciar Sesión
+              {(isLoading || isGuestLoading) ? 'Iniciando sesión...' : 'Iniciar Sesión'}
             </Button>
-          </form>
+          </Box>
 
           {/* Enlaces adicionales */}
           <Box className="text-center mt-6">
@@ -182,7 +280,6 @@ export default function LoginForm() {
                 }
               }}
             >
-              <a href="/forgot-password">¿Olvidaste tu contraseña?</a>
             </Typography>
           </Box>
         </Paper>

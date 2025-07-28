@@ -18,6 +18,14 @@ async def get_guest_by_id(guest_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Guest not found")
     return {"guest": guest}
 
+@router.get("/email/{email}", response_model=dict)
+async def get_guest_by_email(email: str, request: Request):
+    pool = request.app.state.connection_pool
+    guest = getGuestByEmail(pool, email)
+    if not guest:
+        raise HTTPException(status_code=404, detail="Guest not found")
+    return {"guest": guest}
+
 @router.get("/name/{name}", response_model=dict)
 async def search_guests_by_name(name: str, request: Request):
     pool = request.app.state.connection_pool
@@ -33,13 +41,13 @@ async def search_guests_by_contact(contact: str, request: Request):
 @router.post("/", response_model=dict)
 async def create_guest(guest: dict, request: Request):
     pool = request.app.state.connection_pool
-    required_fields = ["first_name", "last_name", "email", "phone"]
+    required_fields = ["first_name", "last_name", "email", "phone", "password"]
     missing = [f for f in required_fields if not guest.get(f)]
     if missing:
         return generic_error_response(message="Missing required fields", status_code=400, body={f: f"{f} is required" for f in missing})
 
     # Check if email already exists
-    existing = getGuestById(pool, guest.get("email"))
+    existing = getGuestByEmail(pool, guest.get("email"))
     if existing:
         return generic_error_response(message="Guest already exists", status_code=400, body={"email": "Email is already registered"})
 
@@ -50,10 +58,14 @@ async def create_guest(guest: dict, request: Request):
             guest["last_name"],
             guest["email"],
             guest["phone"],
+            guest["password"],
             guest.get("birthdate"),
             guest.get("address"),
         )
-        return {"guest_id": guest_id}
+        
+        # Obtener el guest creado para devolverlo
+        created_guest = getGuestById(pool, guest_id)
+        return created_guest
     except Exception as e:
         return generic_error_response(message="Error creating guest", body=str(e), status_code=500)
 

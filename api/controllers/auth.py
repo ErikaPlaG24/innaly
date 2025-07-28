@@ -1,41 +1,55 @@
 from http_responses.errors import *
 from database.consultas.users import *
+from database.consultas.guests import *
 import os
 
 ################################################################################################## LOGIN
 """
-Controlador para el inicio de sesión de usuarios.
+Controlador para el inicio de sesión dual: usuarios staff y guests.
+Busca en ambas tablas (users y guests) las credenciales ingresadas.
 """
-def login(user: dict, connection_pool):
-    if not user.get("username") or not user.get("password"):
-        return login_missing_fields(user)
+def login(credentials: dict, connection_pool):
+    if not credentials.get("email") or not credentials.get("password"):
+        return login_missing_fields(credentials)
     
-    # Verificar si el usuario existe en la base de datos
-    user_data = getUserByUsername(connection_pool, user["username"])
+    email_or_username = credentials["email"]
+    password = credentials["password"]
+    
+    # Buscar en tabla users (staff)
+    # Intentar por email primero
+    user_data = getUserByEmail(connection_pool, email_or_username)
     if not user_data:
-        return generic_error_response(
-            message="Usuario o contraseña incorrectos",
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            body={"username": "Usuario no encontrado"}
-        )
-
-    user_db = getUserByUsername(connection_pool, user["username"])
-
-    password = user_db.get("password")
-    if not password:
-        return generic_error_response(
-            message="Usuario o contraseña incorrectos",
-            status_code=status.HTTP_401_UNAUTHORIZED,
-        )
+        # Si no encuentra por email, intentar por username
+        user_data = getUserByUsername(connection_pool, email_or_username)
     
-    print(f"Contraseña del usuario: {password}")
-    print(f"Contraseña proporcionada: {user['password']}")
-    if password != user["password"]:
-        return generic_error_response(
-            message="Usuario o contraseña incorrectos",
-            status_code=status.HTTP_401_UNAUTHORIZED,
-        )
-
-    return {
-        "message": "Inicio de sesión exitoso"
-    }
+    # Si encuentra el usuario y la contraseña coincide
+    if user_data and user_data.get("password") == password:
+        # Verificar que el usuario esté activo
+        if not user_data.get("is_active", True):
+            return generic_error_response(
+                message="Usuario inactivo",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                body={"email": "Usuario inactivo"}
+            )
+        
+        return {
+            "message": "Inicio de sesión exitoso",
+            "user": user_data,
+            "userType": "staff"
+        }
+    
+    # Buscar en tabla guests
+    guest_data = getGuestByEmail(connection_pool, email_or_username)
+    if guest_data and guest_data.get("password") == password:
+        return {
+            "message": "Inicio de sesión exitoso",
+            "guest": guest_data,
+            "userType": "guest"
+        }
+    
+    # Si no encuentra en ninguna tabla o contraseña incorrecta
+    return generic_error_response(
+        message="Credenciales incorrectas",
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        body={"email": "Email/usuario o contraseña incorrectos"}
+    )

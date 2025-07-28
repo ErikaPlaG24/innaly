@@ -4,7 +4,11 @@ import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
-const RoomsListHeader: React.FC = () => {
+interface RoomsListHeaderProps {
+  onCreateClick?: () => void;
+}
+
+const RoomsListHeader: React.FC<RoomsListHeaderProps> = ({ onCreateClick }) => {
   return (
     <Box
       sx={{
@@ -31,8 +35,11 @@ const RoomsListHeader: React.FC = () => {
           px: 3,
           py: 1
         }}
+        onClick={onCreateClick || (() => {
+          console.log('Crear nueva habitación');
+        })}
       >
-        Agregar habitación
+        Nueva habitación
       </Button>
     </Box>
   );

@@ -1,0 +1,344 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+
+// API simple para evitar errores de importación
+export const innalyCoreApi = createApi({
+  reducerPath: 'innalyCoreApi',
+  baseQuery: fetchBaseQuery({
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001/api',
+    prepareHeaders: (headers) => {
+      headers.set('Content-Type', 'application/json');
+      return headers;
+    },
+  }),
+  tagTypes: ['User', 'Room', 'Booking', 'Payment', 'Guest', 'RoomType', 'Role', 'Report'],
+  endpoints: (builder) => ({
+    // Users
+    getAllUsers: builder.query<any[], void>({
+      query: () => '/user/',
+      providesTags: ['User'],
+    }),
+    getUserById: builder.query<any, string>({
+      query: (id) => `/user/${id}`,
+      providesTags: ['User'],
+    }),
+    createUser: builder.mutation<any, any>({
+      query: (newUser) => ({
+        url: '/user/',
+        method: 'POST',
+        body: newUser,
+      }),
+      invalidatesTags: ['User'],
+    }),
+    updateUser: builder.mutation<any, { id: string; user: any }>({
+      query: ({ id, user }) => ({
+        url: `/user/${id}`,
+        method: 'PUT',
+        body: user,
+      }),
+      invalidatesTags: ['User'],
+    }),
+    deleteUser: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/user/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['User'],
+    }),
+    setUserActiveStatus: builder.mutation<any, { id: string; isActive: boolean }>({
+      query: ({ id, isActive }) => ({
+        url: `/user/${id}/active`,
+        method: 'PATCH',
+        body: isActive,
+      }),
+      invalidatesTags: ['User'],
+    }),
+    
+    // Rooms
+    getAllRooms: builder.query<{ rooms: any[] }, void>({
+      query: () => '/room/',
+      providesTags: ['Room'],
+    }),
+    updateRoom: builder.mutation<any, { id: string; room: any }>({
+      query: ({ id, room }) => ({
+        url: `/room/${id}`,
+        method: 'PUT',
+        body: room,
+      }),
+      invalidatesTags: ['Room'],
+    }),
+    
+    // Room Types
+    getAllRoomTypes: builder.query<{ room_types: any[] }, void>({
+      query: () => '/roomtype/',
+      providesTags: ['RoomType'],
+    }),
+    
+    // Bookings
+    getAllBookings: builder.query<{ bookings: any[] }, void>({
+      query: () => '/bookings/',
+      providesTags: ['Booking'],
+    }),
+    getBookingById: builder.query<any, string>({
+      query: (id) => `/bookings/${id}`,
+      providesTags: ['Booking'],
+    }),
+    createBooking: builder.mutation<any, any>({
+      query: (newBooking) => ({
+        url: '/bookings/',
+        method: 'POST',
+        body: newBooking,
+      }),
+      invalidatesTags: ['Booking'],
+    }),
+    updateBooking: builder.mutation<any, { id: string; booking: any }>({
+      query: ({ id, booking }) => ({
+        url: `/bookings/${id}`,
+        method: 'PUT',
+        body: booking,
+      }),
+      invalidatesTags: ['Booking'],
+    }),
+    cancelBooking: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/bookings/${id}/cancel`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['Booking'],
+    }),
+    deleteBooking: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/bookings/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Booking'],
+    }),
+    
+    // Rooms CRUD
+    createRoom: builder.mutation<any, any>({
+      query: (newRoom) => ({
+        url: '/room/',
+        method: 'POST',
+        body: newRoom,
+      }),
+      invalidatesTags: ['Room'],
+    }),
+    getRoomById: builder.query<any, string>({
+      query: (id) => `/room/${id}`,
+      providesTags: ['Room'],
+    }),
+    deleteRoom: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/room/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Room'],
+    }),
+    
+    // Room Types CRUD
+    createRoomType: builder.mutation<any, any>({
+      query: (newRoomType) => ({
+        url: '/roomtype/',
+        method: 'POST',
+        body: newRoomType,
+      }),
+      invalidatesTags: ['RoomType'],
+    }),
+    updateRoomType: builder.mutation<any, { id: number; roomType: any }>({
+      query: ({ id, roomType }) => ({
+        url: `/roomtype/${id}`,
+        method: 'PUT',
+        body: roomType,
+      }),
+      invalidatesTags: ['RoomType'],
+    }),
+    deleteRoomType: builder.mutation<any, number>({
+      query: (id) => ({
+        url: `/roomtype/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['RoomType'],
+    }),
+    
+    // Guests CRUD  
+    createGuest: builder.mutation<any, any>({
+      query: (newGuest) => ({
+        url: '/guest/',
+        method: 'POST',
+        body: newGuest,
+      }),
+      invalidatesTags: ['Guest'],
+    }),
+    updateGuest: builder.mutation<any, { id: string; guest: any }>({
+      query: ({ id, guest }) => ({
+        url: `/guest/${id}`,
+        method: 'PUT',
+        body: guest,
+      }),
+      invalidatesTags: ['Guest'],
+    }),
+    deleteGuest: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/guest/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Guest'],
+    }),
+    
+    // Guests
+    getAllGuests: builder.query<{ guests: any[] }, void>({
+      query: () => '/guest/',
+      providesTags: ['Guest'],
+    }),
+    
+    // Payments
+    getAllPayments: builder.query<any[], void>({
+      query: () => '/payment/',
+      providesTags: ['Payment'],
+    }),
+    getPaymentsByBooking: builder.query<any[], string>({
+      query: (bookingId) => `/payment/booking/${bookingId}`,
+      providesTags: ['Payment'],
+    }),
+    createPayment: builder.mutation<any, any>({
+      query: (newPayment) => ({
+        url: '/payment/',
+        method: 'POST',
+        body: newPayment,
+      }),
+      invalidatesTags: ['Payment'],
+    }),
+    updatePayment: builder.mutation<any, { id: string; payment: any }>({
+      query: ({ id, payment }) => ({
+        url: `/payment/update/${id}`,
+        method: 'PUT',
+        body: payment,
+      }),
+      invalidatesTags: ['Payment'],
+    }),
+    deletePayment: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/payment/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Payment'],
+    }),
+    
+    // Roles CRUD
+    getAllRoles: builder.query<{ roles: any[] }, void>({
+      query: () => '/role/',
+      providesTags: ['Role'],
+    }),
+    getRoleById: builder.query<any, number>({
+      query: (roleId) => `/role/${roleId}`,
+      providesTags: ['Role'],
+    }),
+    createRole: builder.mutation<any, { role_name: string }>({
+      query: (roleData) => ({
+        url: '/role/',
+        method: 'POST',
+        body: roleData,
+      }),
+      invalidatesTags: ['Role', 'User'],
+    }),
+    updateRole: builder.mutation<any, { roleId: number; role_name?: string }>({
+      query: ({ roleId, ...roleData }) => ({
+        url: `/role/${roleId}`,
+        method: 'PUT',
+        body: roleData,
+      }),
+      invalidatesTags: ['Role', 'User'],
+    }),
+    deleteRole: builder.mutation<any, number>({
+      query: (roleId) => ({
+        url: `/role/${roleId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Role', 'User'],
+    }),
+    
+    // Reports
+    getOccupancyReport: builder.query<any, { startDate: string; endDate: string }>({
+      query: ({ startDate, endDate }) => `/reports/occupancy?start_date=${startDate}&end_date=${endDate}`,
+      providesTags: ['Report'],
+    }),
+    getRevenueReport: builder.query<any, { startDate: string; endDate: string }>({
+      query: ({ startDate, endDate }) => `/reports/revenue?start_date=${startDate}&end_date=${endDate}`,
+      providesTags: ['Report'],
+    }),
+    getBookingsReport: builder.query<any, { startDate: string; endDate: string }>({
+      query: ({ startDate, endDate }) => `/reports/bookings?start_date=${startDate}&end_date=${endDate}`,
+      providesTags: ['Report'],
+    }),
+    getRoomsReport: builder.query<any, void>({
+      query: () => '/reports/rooms',
+      providesTags: ['Report'],
+    }),
+  }),
+});
+
+export const store = configureStore({
+  reducer: {
+    [innalyCoreApi.reducerPath]: innalyCoreApi.reducer,
+  },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
+      },
+    }).concat(innalyCoreApi.middleware),
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// Export hooks
+export const {
+  // Users
+  useGetAllUsersQuery,
+  useGetUserByIdQuery,
+  useCreateUserMutation,
+  useUpdateUserMutation,
+  useDeleteUserMutation,
+  useSetUserActiveStatusMutation,
+  // Rooms
+  useGetAllRoomsQuery,
+  useUpdateRoomMutation,
+  useCreateRoomMutation,
+  useGetRoomByIdQuery,
+  useDeleteRoomMutation,
+  // Room Types
+  useGetAllRoomTypesQuery,
+  useCreateRoomTypeMutation,
+  useUpdateRoomTypeMutation,
+  useDeleteRoomTypeMutation,
+  // Bookings
+  useGetAllBookingsQuery,
+  useGetBookingByIdQuery,
+  useCreateBookingMutation,
+  useUpdateBookingMutation,
+  useCancelBookingMutation,
+  useDeleteBookingMutation,
+  // Guests
+  useGetAllGuestsQuery,
+  useCreateGuestMutation,
+  useUpdateGuestMutation,
+  useDeleteGuestMutation,
+  // Payments
+  useGetAllPaymentsQuery,
+  useGetPaymentsByBookingQuery,
+  useCreatePaymentMutation,
+  useUpdatePaymentMutation,
+  useDeletePaymentMutation,
+  // Roles
+  useGetAllRolesQuery,
+  useGetRoleByIdQuery,
+  useCreateRoleMutation,
+  useUpdateRoleMutation,
+  useDeleteRoleMutation,
+  // Reports
+  useGetOccupancyReportQuery,
+  useGetRevenueReportQuery,
+  useGetBookingsReportQuery,
+  useGetRoomsReportQuery,
+} = innalyCoreApi;

@@ -2,174 +2,295 @@
 
 import React, { useState } from 'react';
 import {
-  Box,
-  TextField,
-  InputAdornment,
-  IconButton,
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Checkbox,
-  Chip
+  Paper,
+  IconButton,
+  Chip,
+  Typography,
+  Box,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Button,
+  CircularProgress,
+  Alert
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import StaffFormModal from './StaffFormModal';
+import { useDeleteUserMutation, useGetAllRolesQuery } from '@/store/store';
 
 interface Employee {
-  id: string;
-  nombre: string;
-  puesto: string;
-  contacto: string;
+  user_id: string;
+  role_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  username: string;
+  phone?: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 interface StaffTableProps {
   employees: Employee[];
+  isLoading: boolean;
+  error: any;
+  onDataChange?: () => void; // Callback para refrescar datos
 }
 
-const StaffTable: React.FC<StaffTableProps> = ({ employees }) => {
-  const [search, setSearch] = useState('');
-  const [checked, setChecked] = useState<{[id: string]: boolean}>({ 
-    EMP002: true, 
-    EMP004: true 
-  });
+const StaffTable: React.FC<StaffTableProps> = ({
+  employees,
+  isLoading,
+  error,
+  onDataChange
+}) => {
+  const [formModalOpen, setFormModalOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('view');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
 
-  const filteredEmployees = employees.filter(e =>
-    e.nombre.toLowerCase().includes(search.toLowerCase()) ||
-    e.id.toLowerCase().includes(search.toLowerCase()) ||
-    e.puesto.toLowerCase().includes(search.toLowerCase())
-  );
+  const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+  const { data: rolesData } = useGetAllRolesQuery();
+  const roles = rolesData?.roles || [];
 
-  const handleCheckChange = (id: string) => {
-    setChecked(prev => ({ ...prev, [id]: !prev[id] }));
+  const handleEdit = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setModalMode('edit');
+    setFormModalOpen(true);
   };
 
-  const getRoleColor = (puesto: string) => {
-    switch (puesto) {
-      case 'Gerente':
-        return { backgroundColor: '#2196f3', color: 'white' };
-      case 'Admin':
-        return { backgroundColor: '#ff9800', color: 'white' };
-      case 'Recepcionista':
-        return { backgroundColor: '#4caf50', color: 'white' };
-      default:
-        return { backgroundColor: '#9e9e9e', color: 'white' };
+  const handleView = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setModalMode('view');
+    setFormModalOpen(true);
+  };
+
+  const handleDeleteClick = (employee: Employee) => {
+    setEmployeeToDelete(employee);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (employeeToDelete) {
+      try {
+        await deleteUser(employeeToDelete.user_id).unwrap();
+        setDeleteDialogOpen(false);
+        setEmployeeToDelete(null);
+        // Refrescar datos después de eliminar
+        if (onDataChange) {
+          onDataChange();
+        }
+      } catch (error) {
+        console.error('Error al eliminar empleado:', error);
+      }
     }
   };
 
-  return (
-    <Box>
-      <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-        <TextField
-          fullWidth
-          placeholder="Buscar empleado"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: '#2196f3' }} />
-              </InputAdornment>
-            ),
-          }}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
-            },
-          }}
-        />
-        <IconButton sx={{ color: '#2196f3' }}>
-          <MoreVertIcon />
-        </IconButton>
-      </Box>
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false);
+    setEmployeeToDelete(null);
+  };
 
-      <Paper elevation={2} sx={{ borderRadius: 3, overflow: 'hidden' }}>
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow sx={{ backgroundColor: '#e3f2fd' }}>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  
+  const getRoleDisplay = (role_id: number) => {
+    const role = roles.find(r => r.role_id === role_id);
+    return role ? role.role_name : 'Sin rol';
+  };
+
+  const getRoleColor = (role_id: number) => {
+    const role = roles.find(r => r.role_id === role_id);
+    if (!role) return 'default';
+    
+    // Asignar colores basados en el nombre del rol
+    const roleName = role.role_name.toLowerCase();
+    if (roleName.includes('admin')) return 'error';
+    if (roleName.includes('recepcion')) return 'primary';
+    if (roleName.includes('manager')) return 'secondary';
+    if (roleName.includes('mantenimiento')) return 'warning';
+    if (roleName.includes('limpieza')) return 'info';
+    return 'default';
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert severity="error" sx={{ mb: 2 }}>
+        Error al cargar empleados: {error?.data?.message || error?.message || 'Error desconocido'}
+      </Alert>
+    );
+  }
+
+  if (!employees || employees.length === 0) {
+    return (
+      <Paper sx={{ p: 3, textAlign: 'center' }}>
+        <Typography variant="h6" color="textSecondary">
+          No hay empleados registrados
+        </Typography>
+      </Paper>
+    );
+  }
+
+  return (
+    <>
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+              <TableCell><strong>ID</strong></TableCell>
+              <TableCell><strong>Nombre</strong></TableCell>
+              <TableCell><strong>Apellido</strong></TableCell>
+              <TableCell><strong>Usuario</strong></TableCell>
+              <TableCell><strong>Email</strong></TableCell>
+              <TableCell><strong>Teléfono</strong></TableCell>
+              <TableCell><strong>Rol</strong></TableCell>
+              <TableCell><strong>Estado</strong></TableCell>
+              <TableCell><strong>Fecha de Registro</strong></TableCell>
+              <TableCell><strong>Acciones</strong></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {employees.map((employee) => (
+              <TableRow key={employee.user_id} hover>
+                <TableCell>
+                  <Typography variant="body2" fontFamily="monospace">
+                    {employee.user_id.substring(0, 8)}...
+                  </Typography>
                 </TableCell>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  ID
+                <TableCell>
+                  <Typography variant="body2" fontWeight="bold">
+                    {employee.first_name}
+                  </Typography>
                 </TableCell>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  Empleado
+                <TableCell>
+                  <Typography variant="body2" fontWeight="bold">
+                    {employee.last_name}
+                  </Typography>
                 </TableCell>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  Puesto
+                <TableCell>{employee.username}</TableCell>
+                <TableCell>{employee.email}</TableCell>
+                <TableCell>{employee.phone || 'N/A'}</TableCell>
+                <TableCell>
+                  <Chip
+                    label={getRoleDisplay(employee.role_id)}
+                    color={getRoleColor(employee.role_id)}
+                    size="small"
+                  />
                 </TableCell>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  Contacto
+                <TableCell>
+                  <Chip
+                    label={employee.is_active ? 'Activo' : 'Inactivo'}
+                    color={employee.is_active ? 'success' : 'default'}
+                    size="small"
+                  />
                 </TableCell>
-                <TableCell sx={{ fontWeight: 'bold', color: '#1976d2' }} align="center">
-                  Acciones
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredEmployees.map((employee, index) => (
-                <TableRow
-                  key={employee.id}
-                  sx={{
-                    backgroundColor: index % 2 === 0 ? 'white' : '#f8f9fa',
-                    '&:hover': {
-                      backgroundColor: '#e3f2fd'
-                    }
-                  }}
-                >
-                  <TableCell>
-                    <Checkbox
-                      checked={checked[employee.id] || false}
-                      onChange={() => handleCheckChange(employee.id)}
-                      sx={{
-                        color: '#2196f3',
-                        '&.Mui-checked': {
-                          color: '#2196f3'
-                        }
-                      }}
-                    />
-                  </TableCell>
-                  <TableCell sx={{ fontFamily: 'monospace', color: '#1976d2', fontWeight: 'bold' }}>
-                    {employee.id}
-                  </TableCell>
-                  <TableCell sx={{ color: '#333' }}>
-                    {employee.nombre}
-                  </TableCell>
-                  <TableCell>
-                    <Chip
-                      label={employee.puesto}
-                      size="small"
-                      sx={getRoleColor(employee.puesto)}
-                    />
-                  </TableCell>
-                  <TableCell sx={{ color: '#666' }}>
-                    {employee.contacto}
-                  </TableCell>
-                  <TableCell align="center">
+                <TableCell>{formatDate(employee.created_at)}</TableCell>
+                <TableCell>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
                     <IconButton
                       size="small"
-                      sx={{
-                        color: '#2196f3',
-                        '&:hover': {
-                          backgroundColor: '#e3f2fd'
-                        }
-                      }}
+                      onClick={() => handleView(employee)}
+                      sx={{ color: '#2196f3' }}
                     >
-                      <MoreVertIcon fontSize="small" />
+                      <VisibilityIcon fontSize="small" />
                     </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
-    </Box>
+                    <IconButton
+                      size="small"
+                      onClick={() => handleEdit(employee)}
+                      sx={{ color: '#ff9800' }}
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                    <IconButton
+                      size="small"
+                      onClick={() => handleDeleteClick(employee)}
+                      sx={{ color: '#f44336' }}
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      {/* Modal de formulario */}
+      <StaffFormModal
+        open={formModalOpen}
+        onClose={() => {
+          setFormModalOpen(false);
+          setSelectedEmployee(null);
+        }}
+        employee={selectedEmployee}
+        mode={modalMode}
+        onSuccess={onDataChange}
+      />
+
+      {/* Dialog de confirmación de eliminación */}
+      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel}>
+        <DialogTitle>Confirmar eliminación</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            ¿Estás seguro de que deseas eliminar este empleado? Esta acción no se puede deshacer.
+          </DialogContentText>
+          {employeeToDelete && (
+            <Box sx={{ mt: 2, p: 2, backgroundColor: '#f5f5f5', borderRadius: 1 }}>
+              <Typography variant="subtitle2">
+                <strong>Nombre:</strong> {employeeToDelete.first_name} {employeeToDelete.last_name}
+              </Typography>
+              <Typography variant="subtitle2">
+                <strong>Usuario:</strong> {employeeToDelete.username}
+              </Typography>
+              <Typography variant="subtitle2">
+                <strong>Email:</strong> {employeeToDelete.email}
+              </Typography>
+              <Typography variant="subtitle2">
+                <strong>Rol:</strong> {getRoleDisplay(employeeToDelete.role_id)}
+              </Typography>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDeleteCancel} disabled={isDeleting}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleDeleteConfirm}
+            color="error"
+            variant="contained"
+            disabled={isDeleting}
+            startIcon={isDeleting ? <CircularProgress size={16} /> : null}
+          >
+            {isDeleting ? 'Eliminando...' : 'Eliminar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 

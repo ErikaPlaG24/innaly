@@ -6,28 +6,46 @@ import {
   Hotel as HotelIcon
 } from '@mui/icons-material';
 
-const statsData = [
-  {
-    title: 'Reservas hoy',
-    value: '8',
-    icon: <HotelIcon sx={{ fontSize: 40, color: '#1976d2' }} />,
-    color: '#1976d2'
-  },
-  {
-    title: 'Ingresos de hoy',
-    value: '$2,500.00',
-    icon: <MoneyIcon sx={{ fontSize: 40, color: '#2e7d32' }} />,
-    color: '#2e7d32'
-  },
-  {
-    title: 'Habitaciones disponibles',
-    value: '12',
-    icon: <TrendingUpIcon sx={{ fontSize: 40, color: '#ed6c02' }} />,
-    color: '#ed6c02'
-  }
-];
+interface DashboardStatsProps {
+  dashboardData?: {
+    totalBookings: number;
+    totalRooms: number;
+    occupiedRooms: number;
+    availableRooms: number;
+    pendingBookings: number;
+    confirmedBookings: number;
+    totalPayments: number;
+  };
+}
 
-export default function DashboardStats() {
+const DashboardStats: React.FC<DashboardStatsProps> = ({ dashboardData }) => {
+  const statsData = [
+    {
+      title: 'Total Reservas',
+      value: dashboardData?.totalBookings || 0,
+      icon: <HotelIcon sx={{ fontSize: 40, color: '#1976d2' }} />,
+      color: '#1976d2'
+    },
+    {
+      title: 'Habitaciones Disponibles',
+      value: dashboardData?.availableRooms || 0,
+      icon: <HotelIcon sx={{ fontSize: 40, color: '#2e7d32' }} />,
+      color: '#2e7d32'
+    },
+    {
+      title: 'Habitaciones Ocupadas',
+      value: dashboardData?.occupiedRooms || 0,
+      icon: <HotelIcon sx={{ fontSize: 40, color: '#f57c00' }} />,
+      color: '#f57c00'
+    },
+    {
+      title: 'Reservas Pendientes',
+      value: dashboardData?.pendingBookings || 0,
+      icon: <TrendingUpIcon sx={{ fontSize: 40, color: '#d32f2f' }} />,
+      color: '#d32f2f'
+    }
+  ];
+
   return (
     <Box sx={{ 
       display: 'grid', 
@@ -94,4 +112,6 @@ export default function DashboardStats() {
       ))}
     </Box>
   );
-}
+};
+
+export default DashboardStats;

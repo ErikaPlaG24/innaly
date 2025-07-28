@@ -8,7 +8,7 @@ import MantenimientoContent from '@/components/GestionMantenimiento/Mantenimient
 export default function GestionMantenimientoPage() {
   return (
     <AdminLayout 
-      title="Gestión de Mantenimiento"
+      title=""
       breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Mantenimiento' }]}
     >
       <Container maxWidth="xl" sx={{ py: 3 }}>

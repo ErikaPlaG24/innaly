@@ -5,7 +5,6 @@ import {
   Hotel as HotelIcon,
   Room as RoomIcon,
   Payment as PaymentIcon,
-  Build as BuildIcon,
   Assessment as ReportsIcon,
   People as PeopleIcon,
   ExitToApp as ExitIcon
@@ -17,7 +16,6 @@ const menuItems = [
   { id: 'reservas', label: 'Reservas', icon: <HotelIcon />, path: '/admin/bookings' },
   { id: 'habitaciones', label: 'Habitaciones', icon: <RoomIcon />, path: '/admin/roomslist' },
   { id: 'pagos', label: 'Pagos', icon: <PaymentIcon />, path: '/admin/payments' },
-  { id: 'mantenimiento', label: 'Mantenimiento', icon: <BuildIcon />, path: '/admin/gestionMantenimiento' },
   { id: 'reportes', label: 'Reportes', icon: <ReportsIcon />, path: '/admin/reports' },
   { id: 'staff', label: 'Staff', icon: <PeopleIcon />, path: '/admin/staff' }
 ];

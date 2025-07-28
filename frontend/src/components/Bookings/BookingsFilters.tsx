@@ -17,7 +17,7 @@ const BookingsFilters: React.FC<BookingsFiltersProps> = ({
   filter,
   setFilter
 }) => {
-  const statusFilters = ['Todos', 'Pendiente', 'Confirmada', 'Cancelada'];
+  const statusFilters = ['Todos', 'Pendiente', 'Confirmada', 'Cancelada', 'Completada', 'No se presentó'];
 
   return (
     <Box sx={{ mb: 3 }}>

@@ -4,7 +4,11 @@ import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
-const BookingsHeader: React.FC = () => {
+interface BookingsHeaderProps {
+  onCreateClick?: () => void;
+}
+
+const BookingsHeader: React.FC<BookingsHeaderProps> = ({ onCreateClick }) => {
   return (
     <Box
       sx={{
@@ -31,6 +35,9 @@ const BookingsHeader: React.FC = () => {
           px: 3,
           py: 1
         }}
+        onClick={onCreateClick || (() => {
+          console.log('Crear nueva reserva');
+        })}
       >
         Nueva reserva
       </Button>

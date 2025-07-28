@@ -1,10 +1,10 @@
 def getAllUsers(pool):
     """
-    Retrieve all active users from the database.
+    Retrieve all users from the database (active and inactive).
     """
     db = pool.get_connection()
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users WHERE is_active = TRUE")
+    cursor.execute("SELECT * FROM users ORDER BY created_at DESC")
     users = cursor.fetchall()
     cursor.close()
     db.close()
@@ -126,7 +126,7 @@ def insertUser(pool, first_name, last_name, email, phone, password, role_id, use
     db.close()
     return user_id
 
-def updateUser(pool, user_id, first_name=None, last_name=None, email=None, phone=None, password=None, role_id=None):
+def updateUser(pool, user_id, first_name=None, last_name=None, email=None, username=None, phone=None, password=None, role_id=None):
     """
     Update user information.
     """
@@ -143,6 +143,9 @@ def updateUser(pool, user_id, first_name=None, last_name=None, email=None, phone
     if email is not None:
         fields.append("email = %s")
         values.append(email)
+    if username is not None:
+        fields.append("username = %s")
+        values.append(username)
     if phone is not None:
         fields.append("phone = %s")
         values.append(phone)

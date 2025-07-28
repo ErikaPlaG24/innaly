@@ -136,16 +136,29 @@ async def update_user(
     request: Request = None
 ):
     pool = request.app.state.connection_pool
+    
+    # Preparar la contraseña - no actualizar si está vacía
+    password = user.get("password")
+    if password and password.strip() == "":
+        password = None
+    
+    # Actualizar campos básicos del usuario
     updateUser(
         pool,
         user_id,
         user.get("first_name"),
         user.get("last_name"),
         user.get("email"),
+        user.get("username"),
         user.get("phone"),
-        user.get("password"),
+        password,
         user.get("role_id"),
     )
+    
+    # Actualizar el estado activo si se proporciona
+    if "is_active" in user:
+        setUserActiveStatus(pool, user_id, user.get("is_active"))
+    
     return {"message": "User updated"}
 
 @router.patch("/{user_id}/active", response_model=dict)

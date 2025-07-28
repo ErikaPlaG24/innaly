@@ -44,6 +44,8 @@ from routes.payment import router as payment_router
 from routes.guest import router as guest_router
 from routes.bookings import router as booking_router
 from routes.filestorage import router as filestorage_router
+from routes.role import router as role_router
+from routes.reports import router as reports_router
 
 app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(user_router, prefix="/api/user", tags=["user"])
@@ -53,3 +55,5 @@ app.include_router(payment_router, prefix="/api/payment", tags=["payment"])
 app.include_router(guest_router, prefix="/api/guest", tags=["guest"])
 app.include_router(booking_router, prefix="/api/bookings", tags=["booking"])
 app.include_router(filestorage_router, prefix="/api/filestorage", tags=["filestorage"])
+app.include_router(role_router, prefix="/api/role", tags=["role"])
+app.include_router(reports_router, prefix="/api/reports", tags=["reports"])

@@ -1,95 +1,245 @@
 'use client'
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store/store';
+import { useGetBookingByIdQuery, useGetRoomByIdQuery, useGetRoomTypeByIdQuery, useCancelBookingMutation, useUpdateRoomMutation } from '@/store/store';
 import { 
   Receipt, 
   Hotel, 
   CalendarToday, 
   Person, 
   Payment, 
-  CheckCircle 
+  CheckCircle,
+  ArrowBack,
+  Cancel as CancelIcon
 } from '@mui/icons-material';
+import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button, Snackbar } from '@mui/material';
 
-interface ReservationItem {
-  description: string;
-  amount: number;
-}
-
-interface Reservation {
-  id: string;
-  code: string;
-  status: 'Confirmada' | 'Pendiente' | 'Cancelada';
-  createdDate: string;
-  checkInDate: string;
-  checkOutDate: string;
-  nights: number;
-  checkInTime: string;
-  checkOutTime: string;
-  roomType: string;
-  roomNumber: string;
-  capacity: string;
-  bedType: string;
-  services: string[];
-  guestName: string;
-  email: string;
-  phone: string;
-  specialNotes: string;
-  items: ReservationItem[];
-  total: number;
-  paymentMethod: string;
-  paymentStatus: string;
-  cancellationPolicy: string;
+interface Booking {
+  booking_id: string;
+  guest_id: string;
+  room_id: string;
+  source: string;
+  status: string;
+  check_in: string;
+  check_out: string;
+  adults: number;
+  children: number;
+  special_requests?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export default function CustomerReservationDetail() {
-  // Datos de ejemplo para la reserva
-  const reservation: Reservation = {
-    id: 'RES-001',
-    code: '#HP2024-78945',
-    status: 'Confirmada',
-    createdDate: '15 de Octubre, 2024',
-    checkInDate: '25 de Julio, 2025',
-    checkOutDate: '30 de Julio, 2025',
-    nights: 5,
-    checkInTime: '15:00',
-    checkOutTime: '12:00',
-    roomType: 'Habitación Deluxe con Vista al Mar',
-    roomNumber: '201',
-    capacity: '2 adultos',
-    bedType: '1 cama King size',
-    services: ['Desayuno buffet', 'WiFi gratuito', 'Acceso a piscina', 'Servicio a la habitación'],
-    guestName: 'María González Rodríguez',
-    email: 'maria.gonzalez@example.com',
-    phone: '+51 987 654 321',
-    specialNotes: 'Celebrando aniversario de bodas - Solicito decoración romántica',
-    items: [
-      { description: 'Habitación Deluxe x 5 noches', amount: 900.00 },
-      { description: 'Desayuno buffet (2 personas x 5 días)', amount: 150.00 },
-      { description: 'Impuestos y cargos (12%)', amount: 126.00 },
-      { description: 'Cargo por servicio', amount: 45.00 }
-    ],
-    total: 1221.00,
-    paymentMethod: 'Tarjeta de crédito (Visa ****4242)',
-    paymentStatus: 'Pagado',
-    cancellationPolicy: 'Reembolso completo hasta 7 días antes del check-in'
+  const params = useParams();
+  const router = useRouter();
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
+  const { guest } = useSelector((state: RootState) => state.auth);
+  const bookingId = params?.id as string;
+
+  // Hook para cancelar reserva
+  const [cancelBooking] = useCancelBookingMutation();
+  const [updateRoom] = useUpdateRoomMutation();
+
+  // Obtener datos de la reserva
+  const { 
+    data: bookingRawData, 
+    isLoading: bookingLoading, 
+    error: bookingError 
+  } = useGetBookingByIdQuery(bookingId || '', {
+    skip: !bookingId
+  });
+
+  // Procesar los datos de booking para manejar estructura envuelta
+  const bookingData = bookingRawData?.booking || bookingRawData;
+
+  // Obtener datos de la habitación
+  const { 
+    data: roomData, 
+    isLoading: roomLoading 
+  } = useGetRoomByIdQuery(bookingData?.room_id || '', {
+    skip: !bookingData?.room_id
+  });
+
+  // Obtener tipo de habitación
+  const { 
+    data: roomTypeData, 
+    isLoading: roomTypeLoading 
+  } = useGetRoomTypeByIdQuery(roomData?.room?.room_type_id || '', {
+    skip: !roomData?.room?.room_type_id
+  });
+
+  // Función para normalizar el estado
+  const normalizeStatus = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'confirmed':
+        return 'Confirmada';
+      case 'pending':
+        return 'Pendiente';
+      case 'cancelled':
+        return 'Cancelada';
+      case 'completed':
+        return 'Completada';
+      default:
+        return 'Pendiente';
+    }
+  };
+
+  // Función para formatear fechas
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  // Calcular noches
+  const calculateNights = (checkIn: string, checkOut: string) => {
+    const checkInDate = new Date(checkIn);
+    const checkOutDate = new Date(checkOut);
+    return Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
   };
 
   const getStatusColor = (status: string) => {
-    switch (status) {
+    const normalizedStatus = normalizeStatus(status);
+    switch (normalizedStatus) {
       case 'Confirmada':
         return 'bg-green-500 text-white';
       case 'Pendiente':
         return 'bg-yellow-500 text-white';
       case 'Cancelada':
         return 'bg-red-500 text-white';
+      case 'Completada':
+        return 'bg-blue-500 text-white';
       default:
         return 'bg-gray-500 text-white';
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return dateString;
+  // Función para manejar la cancelación de reserva
+  const handleCancelBooking = () => {
+    setShowCancelDialog(true);
   };
+
+  // Función para confirmar la cancelación
+  const confirmCancelBooking = async () => {
+    try {
+      setIsCancelling(true);
+      setShowCancelDialog(false);
+      
+      await cancelBooking(bookingId).unwrap();
+      
+      // Liberar la habitación (cambiar estado a disponible)
+      if (bookingData?.room_id) {
+        try {
+          await updateRoom({
+            id: bookingData.room_id,
+            room: { status: 'available' }
+          }).unwrap();
+          console.log('Habitación liberada (estado cambiado a disponible)');
+        } catch (roomError) {
+          console.error('Error al liberar habitación:', roomError);
+          // No detenemos el flujo, la cancelación ya se completó
+        }
+      }
+      
+      setSnackbar({ 
+        open: true, 
+        message: 'Reserva cancelada exitosamente y habitación liberada. Redirigiendo...', 
+        severity: 'success' 
+      });
+      // Redirigir después de un breve delay para mostrar el mensaje
+      setTimeout(() => {
+        router.push('/customer/mis-reservas');
+      }, 2000);
+    } catch (error) {
+      console.error('Error al cancelar la reserva:', error);
+      setSnackbar({ 
+        open: true, 
+        message: 'Error al cancelar la reserva. Por favor intenta de nuevo.', 
+        severity: 'error' 
+      });
+      setIsCancelling(false);
+    }
+  };
+
+  // Función para cerrar el diálogo de cancelación
+  const handleCloseCancelDialog = () => {
+    setShowCancelDialog(false);
+  };
+
+  // Función para cerrar el snackbar
+  const handleCloseSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
+  };
+
+  // Mostrar loading
+  if (bookingLoading || roomLoading || roomTypeLoading) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center py-16">
+            <CircularProgress sx={{ color: 'white', mb: 3 }} size={60} />
+            <h3 className="text-2xl font-bold text-white mb-4">
+              Cargando detalles de la reserva...
+            </h3>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Mostrar error
+  if (bookingError || !bookingRawData) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center py-16">
+            <Alert severity="error" sx={{ mb: 4, borderRadius: '12px' }}>
+              No se pudo cargar la información de la reserva.
+            </Alert>
+            <Link 
+              href="/customer/mis-reservas"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
+            >
+              <ArrowBack />
+              Volver a mis reservas
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Verificar autorización
+  if (guest?.guest_id !== bookingData.guest_id) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center py-16">
+            <Alert severity="warning" sx={{ mb: 4, borderRadius: '12px' }}>
+              No tienes autorización para ver esta reserva.
+            </Alert>
+            <Link 
+              href="/customer/mis-reservas"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
+            >
+              <ArrowBack />
+              Volver a mis reservas
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const nights = calculateNights(bookingData.check_in, bookingData.check_out);
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -107,9 +257,9 @@ export default function CustomerReservationDetail() {
             Detalles de tu Reserva
           </h1>
           <div className="flex justify-center items-center gap-4 text-blue-100">
-            <span className="bg-blue-600/30 px-4 py-2 rounded-full">{reservation.code}</span>
-            <span className={`px-4 py-2 rounded-full font-medium ${getStatusColor(reservation.status)}`}>
-              {reservation.status}
+            <span className="bg-blue-600/30 px-4 py-2 rounded-full">#{bookingData.booking_id}</span>
+            <span className={`px-4 py-2 rounded-full font-medium ${getStatusColor(bookingData.status)}`}>
+              {normalizeStatus(bookingData.status)}
             </span>
           </div>
         </div>
@@ -124,21 +274,21 @@ export default function CustomerReservationDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="text-blue-200 text-sm">Código de reserva</label>
-                <p className="text-white font-mono text-lg">{reservation.code}</p>
+                <p className="text-white font-mono text-lg">#{bookingData.booking_id}</p>
               </div>
               <div>
                 <label className="text-blue-200 text-sm">Fecha de creación</label>
-                <p className="text-white text-lg">{reservation.createdDate}</p>
+                <p className="text-white text-lg">{formatDate(bookingData.created_at)}</p>
               </div>
               <div>
                 <label className="text-blue-200 text-sm">Estado</label>
-                <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(reservation.status)}`}>
-                  {reservation.status}
+                <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(bookingData.status)}`}>
+                  {normalizeStatus(bookingData.status)}
                 </span>
               </div>
               <div>
-                <label className="text-blue-200 text-sm">Método de pago</label>
-                <p className="text-white text-lg">{reservation.paymentMethod}</p>
+                <label className="text-blue-200 text-sm">Origen</label>
+                <p className="text-white text-lg">{bookingData.source === 'website' ? 'Sitio web' : bookingData.source}</p>
               </div>
             </div>
           </div>
@@ -153,32 +303,42 @@ export default function CustomerReservationDetail() {
               <div className="space-y-4">
                 <div>
                   <label className="text-blue-200 text-sm">Tipo de habitación</label>
-                  <p className="text-white text-xl font-semibold">{reservation.roomType}</p>
+                  <p className="text-white text-xl font-semibold">
+                    {roomTypeData?.room_type?.name || 'Habitación'}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-blue-200 text-sm">Número</label>
-                    <p className="text-white text-lg">#{reservation.roomNumber}</p>
+                    <p className="text-white text-lg">#{roomData?.room?.room_number || 'N/A'}</p>
                   </div>
                   <div>
                     <label className="text-blue-200 text-sm">Capacidad</label>
-                    <p className="text-white text-lg">{reservation.capacity}</p>
+                    <p className="text-white text-lg">
+                      {roomTypeData?.room_type?.capacity || 'N/A'} huéspedes
+                    </p>
                   </div>
                 </div>
                 <div>
-                  <label className="text-blue-200 text-sm">Tipo de cama</label>
-                  <p className="text-white text-lg">{reservation.bedType}</p>
+                  <label className="text-blue-200 text-sm">Amenidades</label>
+                  <p className="text-white text-lg">
+                    {roomTypeData?.room_type?.amenities || 'No especificadas'}
+                  </p>
                 </div>
               </div>
-              <div>
-                <label className="text-blue-200 text-sm mb-3 block">Servicios incluidos</label>
-                <div className="space-y-2">
-                  {reservation.services.map((service, index) => (
-                    <div key={index} className="flex items-center gap-3">
-                      <CheckCircle className="text-green-400" fontSize="small" />
-                      <span className="text-blue-100">{service}</span>
-                    </div>
-                  ))}
+              <div className="space-y-4">
+                <div>
+                  <label className="text-blue-200 text-sm">Precio base por noche</label>
+                  <p className="text-white text-2xl font-bold">
+                    ${roomTypeData?.room_type?.base_price || 0}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-blue-200 text-sm">Huéspedes</label>
+                  <p className="text-white text-lg">
+                    {bookingData.adults} adulto{bookingData.adults > 1 ? 's' : ''}
+                    {bookingData.children > 0 && `, ${bookingData.children} niño${bookingData.children > 1 ? 's' : ''}`}
+                  </p>
                 </div>
               </div>
             </div>
@@ -193,17 +353,17 @@ export default function CustomerReservationDetail() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center">
                 <label className="text-blue-200 text-sm">Check-in</label>
-                <p className="text-white text-xl font-semibold">{formatDate(reservation.checkInDate)}</p>
-                <p className="text-blue-200">{reservation.checkInTime}</p>
+                <p className="text-white text-xl font-semibold">{formatDate(bookingData.check_in)}</p>
+                <p className="text-blue-200">15:00</p>
               </div>
               <div className="text-center">
                 <label className="text-blue-200 text-sm">Check-out</label>
-                <p className="text-white text-xl font-semibold">{formatDate(reservation.checkOutDate)}</p>
-                <p className="text-blue-200">{reservation.checkOutTime}</p>
+                <p className="text-white text-xl font-semibold">{formatDate(bookingData.check_out)}</p>
+                <p className="text-blue-200">12:00</p>
               </div>
               <div className="text-center">
                 <label className="text-blue-200 text-sm">Duración</label>
-                <p className="text-white text-xl font-semibold">{reservation.nights} noches</p>
+                <p className="text-white text-xl font-semibold">{nights} noches</p>
                 <p className="text-blue-200">estancia</p>
               </div>
             </div>
@@ -218,76 +378,196 @@ export default function CustomerReservationDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="text-blue-200 text-sm">Nombre completo</label>
-                <p className="text-white text-lg">{reservation.guestName}</p>
+                <p className="text-white text-lg">
+                  {guest?.first_name} {guest?.last_name}
+                </p>
               </div>
               <div>
                 <label className="text-blue-200 text-sm">Correo electrónico</label>
-                <p className="text-white text-lg">{reservation.email}</p>
+                <p className="text-white text-lg">{guest?.email}</p>
               </div>
               <div>
                 <label className="text-blue-200 text-sm">Teléfono</label>
-                <p className="text-white text-lg">{reservation.phone}</p>
+                <p className="text-white text-lg">{guest?.phone || 'No especificado'}</p>
               </div>
-              <div>
-                <label className="text-blue-200 text-sm">Notas especiales</label>
-                <p className="text-white text-lg">{reservation.specialNotes}</p>
-              </div>
+              {bookingData.special_requests && (
+                <div className="md:col-span-2">
+                  <label className="text-blue-200 text-sm">Solicitudes especiales</label>
+                  <p className="text-white text-lg">{bookingData.special_requests}</p>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Resumen de pago */}
+          {/* Información de la reserva (resumen) */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 md:p-8">
             <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
               <Payment className="text-blue-300" fontSize="large" />
-              Resumen de Pago
+              Información de Pago
             </h2>
             
-            {/* Items */}
-            <div className="space-y-3 mb-6">
-              {reservation.items.map((item, index) => (
-                <div key={index} className="flex justify-between items-center py-2 border-b border-white/10">
-                  <span className="text-blue-100">{item.description}</span>
-                  <span className="text-white font-semibold">${item.amount.toFixed(2)}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Total */}
-            <div className="border-t border-white/20 pt-4">
-              <div className="flex justify-between items-center text-xl">
-                <span className="text-white font-bold">Total pagado:</span>
-                <span className="text-white font-bold">${reservation.total.toLocaleString(undefined, {minimumFractionDigits:2})}</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="text-blue-200 text-sm">Estado de reserva</label>
+                <p className="text-white text-lg">{normalizeStatus(bookingData.status)}</p>
               </div>
-              <div className="mt-2 text-right">
-                <span className="text-green-400 font-medium">{reservation.paymentStatus}</span>
+              <div>
+                <label className="text-blue-200 text-sm">Precio estimado por noche</label>
+                <p className="text-white text-lg">
+                  ${roomTypeData?.room_type?.base_price || 0}
+                </p>
+              </div>
+              <div>
+                <label className="text-blue-200 text-sm">Duración</label>
+                <p className="text-white text-lg">{nights} noches</p>
+              </div>
+              <div>
+                <label className="text-blue-200 text-sm">Total estimado</label>
+                <p className="text-white text-xl font-bold">
+                  ${((roomTypeData?.room_type?.base_price || 0) * nights).toLocaleString()}
+                </p>
               </div>
             </div>
 
             {/* Política de cancelación */}
             <div className="mt-6 p-4 bg-blue-600/20 rounded-lg border border-blue-400/30">
               <h4 className="text-white font-semibold mb-2">Política de Cancelación</h4>
-              <p className="text-blue-100 text-sm">{reservation.cancellationPolicy}</p>
+              <p className="text-blue-100 text-sm">
+                Reembolso completo hasta 7 días antes del check-in. 
+                Para cancelaciones dentro de este período, se aplicarán cargos según nuestras políticas.
+              </p>
             </div>
           </div>
 
           {/* Botones de acción */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
-              href="/customer/room"
-              className="text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
+              href="/customer/mis-reservas"
+              className="inline-flex items-center justify-center gap-2 text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-300"
             >
-              Ver habitación
+              <ArrowBack />
+              Volver a mis reservas
             </Link>
             <Link 
-              href="/"
+              href="/customer/rooms"
               className="text-center bg-white/10 hover:bg-white/20 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-300 border border-white/30"
             >
-              Volver al inicio
+              Ver otras habitaciones
             </Link>
-            <button className="bg-red-600/20 hover:bg-red-600/30 text-red-300 font-medium py-3 px-8 rounded-lg transition-colors duration-300 border border-red-400/30">
-              Cancelar reserva
-            </button>
+            {normalizeStatus(bookingData.status) === 'Confirmada' && (
+              <button 
+                onClick={handleCancelBooking}
+                disabled={isCancelling}
+                className="inline-flex items-center justify-center gap-2 bg-red-600/20 hover:bg-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-red-300 font-medium py-3 px-8 rounded-lg transition-colors duration-300 border border-red-400/30"
+              >
+                {isCancelling ? (
+                  <>
+                    <CircularProgress size={16} sx={{ color: 'inherit' }} />
+                    Cancelando reserva...
+                  </>
+                ) : (
+                  <>
+                    <CancelIcon />
+                    Cancelar reserva
+                  </>
+                )}
+              </button>
+            )}
           </div>
+
+          {/* Diálogo de confirmación para cancelar reserva */}
+          <Dialog 
+            open={showCancelDialog} 
+            onClose={handleCloseCancelDialog}
+            PaperProps={{
+              sx: {
+                borderRadius: '16px',
+                bgcolor: 'rgba(255, 255, 255, 0.95)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255, 255, 255, 0.2)'
+              }
+            }}
+          >
+            <DialogTitle sx={{ 
+              color: '#1e3a8a', 
+              fontWeight: 'bold',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2
+            }}>
+              <CancelIcon color="error" />
+              Cancelar Reserva #{bookingId}
+            </DialogTitle>
+            <DialogContent>
+              <p style={{ color: '#374151', marginBottom: '16px' }}>
+                ¿Estás seguro de que quieres cancelar esta reserva?
+              </p>
+              <div style={{ 
+                padding: '12px', 
+                backgroundColor: '#fef3cd', 
+                border: '1px solid #fbbf24',
+                borderRadius: '8px',
+                color: '#92400e',
+                marginBottom: '16px'
+              }}>
+                <strong>Importante:</strong> Esta acción no se puede deshacer y se aplicarán las políticas de cancelación correspondientes.
+              </div>
+              <div style={{ 
+                padding: '12px', 
+                backgroundColor: '#dbeafe', 
+                border: '1px solid #3b82f6',
+                borderRadius: '8px',
+                color: '#1e40af'
+              }}>
+                <strong>Política:</strong> Reembolso completo hasta 7 días antes del check-in.
+              </div>
+            </DialogContent>
+            <DialogActions sx={{ padding: '16px 24px' }}>
+              <Button 
+                onClick={handleCloseCancelDialog}
+                sx={{ 
+                  color: '#6b7280',
+                  '&:hover': { backgroundColor: '#f3f4f6' }
+                }}
+              >
+                No, mantener reserva
+              </Button>
+              <Button 
+                onClick={confirmCancelBooking}
+                variant="contained"
+                color="error"
+                sx={{ 
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  fontWeight: 'bold'
+                }}
+              >
+                Sí, cancelar reserva
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          {/* Snackbar para notificaciones */}
+          <Snackbar
+            open={snackbar.open}
+            autoHideDuration={6000}
+            onClose={handleCloseSnackbar}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          >
+            <Alert 
+              onClose={handleCloseSnackbar} 
+              severity={snackbar.severity}
+              sx={{ 
+                width: '100%',
+                borderRadius: '12px',
+                '& .MuiAlert-icon': {
+                  fontSize: '1.5rem'
+                }
+              }}
+            >
+              {snackbar.message}
+            </Alert>
+          </Snackbar>
         </div>
       </div>
     </div>

@@ -18,6 +18,16 @@ def getGuestById(pool, guest_id):
     db.close()
     return guest
 
+def getGuestByEmail(pool, email):
+    """Obtener un huésped por email"""
+    db = pool.get_connection()
+    cursor = db.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM guests WHERE email = %s", (email,))
+    guest = cursor.fetchone()
+    cursor.close()
+    db.close()
+    return guest
+
 def searchGuestsByName(pool, name):
     """Buscar huéspedes por nombre/apellido"""
     db = pool.get_connection()
@@ -44,15 +54,15 @@ def searchGuestsByContact(pool, contact):
     db.close()
     return guests
 
-def insertGuest(pool, first_name, last_name, email, phone, birthdate=None, address=None):
-    """Insertar un nuevo huésped"""
+def insertGuest(pool, first_name, last_name, email, phone, password, birthdate=None, address=None):
+    """Insertar un nuevo huésped con password"""
     db = pool.get_connection()
     cursor = db.cursor()
     import uuid
     guest_id = str(uuid.uuid4())
     cursor.execute(
-        "INSERT INTO guests (guest_id, first_name, last_name, email, phone, birthdate, address) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-        (guest_id, first_name, last_name, email, phone, birthdate, address)
+        "INSERT INTO guests (guest_id, first_name, last_name, email, phone, password, birthdate, address) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        (guest_id, first_name, last_name, email, phone, password, birthdate, address)
     )
     db.commit()
     cursor.close()

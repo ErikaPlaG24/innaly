@@ -2,11 +2,17 @@
 
 import { Provider } from 'react-redux';
 import { store } from './store';
+import AuthHydrator from '@/components/Auth/AuthHydrator';
 
 interface ReduxProviderProps {
   children: React.ReactNode;
 }
 
 export function ReduxProvider({ children }: ReduxProviderProps) {
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      <AuthHydrator />
+      {children}
+    </Provider>
+  );
 }

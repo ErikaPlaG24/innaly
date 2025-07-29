@@ -2,6 +2,7 @@
 
 import { Box } from '@mui/material';
 import { AdminLayout } from '@/components/Admin';
+import AdminProtectedRoute from '@/components/ProtectedRoute/AdminProtectedRoute';
 import DashboardHeader from '@/components/Dashboard/DashboardHeader'
 import DashboardStats from '@/components/Dashboard/DashboardStats'
 import DashboardGrid from '@/components/Dashboard/DashboardGrid'
@@ -42,12 +43,13 @@ export default function DashboardPage() {
   };
 
   return (
-    <AdminLayout 
-      breadcrumbItems={breadcrumbItems}
-      showHeader={false}
-    >
-      <DashboardHeader />
-      <Box sx={{ 
+    <AdminProtectedRoute>
+      <AdminLayout 
+        breadcrumbItems={breadcrumbItems}
+        showHeader={false}
+      >
+        <DashboardHeader />
+        <Box sx={{ 
         width: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -57,5 +59,6 @@ export default function DashboardPage() {
         <DashboardGrid />
       </Box>
     </AdminLayout>
+  </AdminProtectedRoute>
   );
 }

@@ -8,15 +8,18 @@ interface FormData {
   phone: string;
   password: string;
   confirmPassword: string;
+  birthdate: string;
+  address: string;
 }
 
 interface RegisterFormFieldsProps {
   formData: FormData;
   errors: Partial<FormData>;
   onChange: (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) => void;
+  isLoading?: boolean;
 }
 
-export default function RegisterFormFields({ formData, errors, onChange }: RegisterFormFieldsProps) {
+export default function RegisterFormFields({ formData, errors, onChange, isLoading = false }: RegisterFormFieldsProps) {
   const textFieldStyle = {
     '& .MuiOutlinedInput-root': {
       borderRadius: '12px',
@@ -34,7 +37,7 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
   };
 
   return (
-    <div className="space-y-4">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Nombre y Apellido en una fila */}
       <Box sx={{ display: 'flex', gap: 2 }}>
         <TextField 
@@ -44,6 +47,7 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
           onChange={onChange('firstName')}
           fullWidth
           required
+          disabled={isLoading}
           variant="outlined"
           error={!!errors.firstName}
           helperText={errors.firstName}
@@ -57,6 +61,7 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
           onChange={onChange('lastName')}
           fullWidth
           required
+          disabled={isLoading}
           variant="outlined"
           error={!!errors.lastName}
           helperText={errors.lastName}
@@ -71,6 +76,7 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
         onChange={onChange('email')}
         fullWidth
         required
+        disabled={isLoading}
         variant="outlined"
         error={!!errors.email}
         helperText={errors.email}
@@ -84,10 +90,43 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
         onChange={onChange('phone')}
         fullWidth
         required
+        disabled={isLoading}
         variant="outlined"
         placeholder="+51 999 999 999"
         error={!!errors.phone}
         helperText={errors.phone}
+        sx={textFieldStyle}
+      />
+
+      <TextField 
+        label="Fecha de nacimiento" 
+        type="date"
+        value={formData.birthdate}
+        onChange={onChange('birthdate')}
+        fullWidth
+        disabled={isLoading}
+        variant="outlined"
+        error={!!errors.birthdate}
+        helperText={errors.birthdate}
+        InputLabelProps={{
+          shrink: true,
+        }}
+        sx={textFieldStyle}
+      />
+
+      <TextField 
+        label="Dirección" 
+        type="text"
+        value={formData.address}
+        onChange={onChange('address')}
+        fullWidth
+        disabled={isLoading}
+        variant="outlined"
+        placeholder="Dirección completa (opcional)"
+        error={!!errors.address}
+        helperText={errors.address}
+        multiline
+        rows={2}
         sx={textFieldStyle}
       />
 
@@ -98,6 +137,7 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
         onChange={onChange('password')}
         fullWidth
         required
+        disabled={isLoading}
         variant="outlined"
         error={!!errors.password}
         helperText={errors.password}
@@ -111,14 +151,12 @@ export default function RegisterFormFields({ formData, errors, onChange }: Regis
         onChange={onChange('confirmPassword')}
         fullWidth
         required
+        disabled={isLoading}
         variant="outlined"
         error={!!errors.confirmPassword}
         helperText={errors.confirmPassword}
-        sx={{
-          ...textFieldStyle,
-          mb: 4
-        }}
+        sx={textFieldStyle}
       />
-    </div>
+    </Box>
   );
 }

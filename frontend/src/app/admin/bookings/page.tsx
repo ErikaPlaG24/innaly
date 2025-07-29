@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Container, Button, Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import AdminLayout from '@/components/Admin/AdminLayout';
+import AdminProtectedRoute from '@/components/ProtectedRoute/AdminProtectedRoute';
 import BookingsHeader from '@/components/Bookings/BookingsHeader';
 import BookingsFilters from '@/components/Bookings/BookingsFilters';
 import BookingsTable from '@/components/Bookings/BookingsTable';
@@ -75,57 +76,63 @@ export default function BookingsPage() {
 
   if (isLoading) {
     return (
-      <AdminLayout 
-        title=""
-        breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Reservas' }]}
-      >
-        <Container maxWidth="xl" sx={{ py: 3 }}>
-          <div>Cargando reservas...</div>
-        </Container>
-      </AdminLayout>
+      <AdminProtectedRoute>
+        <AdminLayout 
+          title=""
+          breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Reservas' }]}
+        >
+          <Container maxWidth="xl" sx={{ py: 3 }}>
+            <div>Cargando reservas...</div>
+          </Container>
+        </AdminLayout>
+      </AdminProtectedRoute>
     );
   }
 
   if (error) {
     return (
+      <AdminProtectedRoute>
+        <AdminLayout 
+          title=""
+          breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Reservas' }]}
+        >
+          <Container maxWidth="xl" sx={{ py: 3 }}>
+            <div>Error al cargar las reservas</div>
+          </Container>
+        </AdminLayout>
+      </AdminProtectedRoute>
+    );
+  }
+
+  return (
+    <AdminProtectedRoute>
       <AdminLayout 
         title=""
         breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Reservas' }]}
       >
         <Container maxWidth="xl" sx={{ py: 3 }}>
-          <div>Error al cargar las reservas</div>
+          <BookingsHeader onCreateClick={() => setCreateModalOpen(true)} />
+          
+          <BookingsFilters
+            search={search}
+            setSearch={setSearch}
+            filter={filter}
+            setFilter={setFilter}
+          />
+          
+          <BookingsTable 
+            bookings={filteredBookings} 
+            guestsMap={guestsMap}
+          />
+          
+          {/* Modal para crear reserva */}
+          <BookingFormModal
+            open={createModalOpen}
+            onClose={() => setCreateModalOpen(false)}
+            mode="create"
+          />
         </Container>
       </AdminLayout>
-    );
-  }
-
-  return (
-    <AdminLayout 
-      title=""
-      breadcrumbItems={[{ label: 'Admin/Staff' }, { label: 'Reservas' }]}
-    >
-      <Container maxWidth="xl" sx={{ py: 3 }}>
-        <BookingsHeader onCreateClick={() => setCreateModalOpen(true)} />
-        
-        <BookingsFilters
-          search={search}
-          setSearch={setSearch}
-          filter={filter}
-          setFilter={setFilter}
-        />
-        
-        <BookingsTable 
-          bookings={filteredBookings} 
-          guestsMap={guestsMap}
-        />
-        
-        {/* Modal para crear reserva */}
-        <BookingFormModal
-          open={createModalOpen}
-          onClose={() => setCreateModalOpen(false)}
-          mode="create"
-        />
-      </Container>
-    </AdminLayout>
+    </AdminProtectedRoute>
   );
 }

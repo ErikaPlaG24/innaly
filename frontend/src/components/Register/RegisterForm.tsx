@@ -1,9 +1,13 @@
 'use client'
-import { Button, Paper, Typography, Box } from '@mui/material';
+import { Button, Paper, Typography, Box, Alert, CircularProgress } from '@mui/material';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import RegisterFormFields from './RegisterFormFields';
 import TermsCheckbox from './TermsCheckbox';
+import { useCreateGuestMutation } from '@/store/store';
+import { loginSuccess } from '@/store/slices/authSlice';
 
 interface FormData {
   firstName: string;
@@ -12,6 +16,8 @@ interface FormData {
   phone: string;
   password: string;
   confirmPassword: string;
+  birthdate: string;
+  address: string;
 }
 
 export default function RegisterForm() {
@@ -21,12 +27,19 @@ export default function RegisterForm() {
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    birthdate: '',
+    address: ''
   });
 
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const [createGuest, { isLoading }] = useCreateGuestMutation();
 
   // URL de imagen de hotel para el fondo
   const backgroundImageUrl = 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80';
@@ -106,19 +119,55 @@ export default function RegisterForm() {
     return Object.keys(newErrors).length === 0 && !newTermsError;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
     
     if (!validateForm()) {
       return;
     }
 
-    // Aquí puedes manejar la lógica de registro
-    console.log('Register attempt:', formData);
-    
-    // Simulación de registro exitoso
-    alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
-    window.location.href = '/login';
+    try {
+      // Preparar datos para enviar a la API
+      const guestData = {
+        first_name: formData.firstName.trim(),
+        last_name: formData.lastName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        password: formData.password,
+        birthdate: formData.birthdate || null,
+        address: formData.address.trim() || null,
+      };
+
+      const result = await createGuest(guestData).unwrap();
+      console.log('Guest created:', result);
+
+      // Auto-login después del registro exitoso
+      if (result && result.guest_id) {
+        // Guardar en localStorage
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('guest_data', JSON.stringify(result));
+          localStorage.setItem('user_type', 'guest');
+          localStorage.setItem('auth_token', 'authenticated');
+        }
+
+        dispatch(loginSuccess({
+          guest: result,
+          userType: 'guest',
+          token: 'authenticated'
+        }));
+
+        // Redirigir a la página principal de guests
+        router.push('/customer/rooms');
+      } else {
+        // Si no hay autologin, redirigir al login
+        router.push('/login?registered=true');
+      }
+    } catch (err: any) {
+      console.error('Registration error:', err);
+      const errorMessage = err?.data?.message || err?.message || 'Error en el registro. Inténtalo de nuevo.';
+      setSubmitError(errorMessage);
+    }
   };
 
   return (
@@ -171,11 +220,23 @@ export default function RegisterForm() {
           </Box>
 
           {/* Formulario */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {submitError && (
+              <Alert 
+                severity="error" 
+                sx={{ 
+                  borderRadius: '12px' 
+                }}
+              >
+                {submitError}
+              </Alert>
+            )}
+            
             <RegisterFormFields 
               formData={formData}
               errors={errors}
               onChange={handleInputChange}
+              isLoading={isLoading}
             />
             
             <TermsCheckbox 
@@ -189,6 +250,8 @@ export default function RegisterForm() {
               variant="contained" 
               fullWidth
               size="large"
+              disabled={isLoading}
+              startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : null}
               sx={{ 
                 backgroundColor: '#1976d2',
                 py: 1.5,
@@ -202,12 +265,16 @@ export default function RegisterForm() {
                   boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
                   transform: 'translateY(-1px)'
                 },
+                '&:disabled': {
+                  backgroundColor: '#ccc',
+                  transform: 'none'
+                },
                 transition: 'all 0.2s ease-in-out'
               }}
             >
-              Crear Cuenta
+              {isLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
             </Button>
-          </form>
+          </Box>
 
           {/* Enlaces adicionales */}
           <Box className="text-center mt-6">

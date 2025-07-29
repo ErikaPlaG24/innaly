@@ -7,6 +7,14 @@ interface ResumenReservaProps {
     fechaLlegada: string;
     fechaSalida: string;
     codigoReserva: string;
+    roomNumber?: string;
+    noches?: number;
+    adults?: number;
+    children?: number;
+    costoTotal?: number;
+    specialRequests?: string;
+    datosPersonales?: any;
+    metodoPago?: any;
   };
 }
 
@@ -60,6 +68,7 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
             <strong>Tipo de habitación:</strong>
             <br />
             {datosReserva.tipoHabitacion}
+            {datosReserva.roomNumber && ` - Habitación ${datosReserva.roomNumber}`}
           </Typography>
           
           <Typography 
@@ -72,7 +81,12 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
           >
             <strong>Fecha de llegada:</strong>
             <br />
-            {datosReserva.fechaLlegada}
+            {new Date(datosReserva.fechaLlegada).toLocaleDateString('es-ES', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            })}
           </Typography>
           
           <Typography 
@@ -85,8 +99,117 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
           >
             <strong>Fecha de salida:</strong>
             <br />
-            {datosReserva.fechaSalida}
+            {new Date(datosReserva.fechaSalida).toLocaleDateString('es-ES', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            })}
           </Typography>
+
+          {datosReserva.noches && (
+            <Typography 
+              sx={{ 
+                color: '#666',
+                fontSize: '14px',
+                lineHeight: 1.5,
+                textAlign: 'center'
+              }}
+            >
+              <strong>Duración:</strong>
+              <br />
+              {datosReserva.noches} {datosReserva.noches === 1 ? 'noche' : 'noches'}
+            </Typography>
+          )}
+
+          <Typography 
+            sx={{ 
+              color: '#666',
+              fontSize: '14px',
+              lineHeight: 1.5,
+              textAlign: 'center'
+            }}
+          >
+            <strong>Huéspedes:</strong>
+            <br />
+            {datosReserva.adults || 1} {(datosReserva.adults || 1) === 1 ? 'adulto' : 'adultos'}
+            {datosReserva.children && datosReserva.children > 0 && 
+              `, ${datosReserva.children} ${datosReserva.children === 1 ? 'niño' : 'niños'}`
+            }
+          </Typography>
+
+          {datosReserva.costoTotal && (
+            <Typography 
+              sx={{ 
+                color: '#1976d2',
+                fontSize: '16px',
+                fontWeight: 'bold',
+                lineHeight: 1.5,
+                textAlign: 'center',
+                mt: 1
+              }}
+            >
+              <strong>Total pagado:</strong>
+              <br />
+              ${datosReserva.costoTotal.toFixed(2)}
+            </Typography>
+          )}
+
+          {datosReserva.datosPersonales && (
+            <Typography 
+              sx={{ 
+                color: '#666',
+                fontSize: '14px',
+                lineHeight: 1.5,
+                textAlign: 'center',
+                mt: 1
+              }}
+            >
+              <strong>Huésped principal:</strong>
+              <br />
+              {datosReserva.datosPersonales.first_name} {datosReserva.datosPersonales.last_name}
+              <br />
+              {datosReserva.datosPersonales.email}
+              {datosReserva.datosPersonales.phone && 
+                <><br />{datosReserva.datosPersonales.phone}</>
+              }
+            </Typography>
+          )}
+
+          {datosReserva.metodoPago && (
+            <Typography 
+              sx={{ 
+                color: '#666',
+                fontSize: '14px',
+                lineHeight: 1.5,
+                textAlign: 'center',
+                mt: 1
+              }}
+            >
+              <strong>Método de pago:</strong>
+              <br />
+              Tarjeta terminada en {datosReserva.metodoPago.numeroTarjeta?.slice(-4) || '0000'}
+            </Typography>
+          )}
+
+          {datosReserva.specialRequests && (
+            <Typography 
+              sx={{ 
+                color: '#666',
+                fontSize: '14px',
+                lineHeight: 1.5,
+                textAlign: 'center',
+                mt: 1,
+                backgroundColor: '#f5f5f5',
+                padding: 1,
+                borderRadius: 1
+              }}
+            >
+              <strong>Solicitudes especiales:</strong>
+              <br />
+              {datosReserva.specialRequests}
+            </Typography>
+          )}
         </Box>
       </Paper>
 

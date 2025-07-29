@@ -194,3 +194,171 @@ export const getRoomStatusColor = (status: string): { backgroundColor: string; c
       return { backgroundColor: '#9e9e9e', color: 'white' };
   }
 };
+
+/**
+ * Cliente: Filtra habitaciones disponibles según criterios del cliente
+ */
+export const filterAvailableRoomsForCustomer = (
+  rooms: any[],
+  filters: {
+    checkIn: string;
+    checkOut: string;
+    guests: number;
+    minPrice?: number;
+    maxPrice?: number;
+    roomType?: string;
+  }
+): any[] => {
+  return rooms.filter(room => {
+    // Verificar disponibilidad básica
+    if (room.status !== 'available') return false;
+    
+    // Verificar capacidad
+    if (room.room_type?.capacity < filters.guests) return false;
+    
+    // Filtros opcionales
+    if (filters.minPrice && room.room_type?.base_price < filters.minPrice) return false;
+    if (filters.maxPrice && room.room_type?.base_price > filters.maxPrice) return false;
+    if (filters.roomType && room.room_type?.name !== filters.roomType) return false;
+    
+    return true;
+  });
+};
+
+/**
+ * Cliente: Calcula el número de noches de una reserva
+ */
+export const calculateNights = (checkIn: string, checkOut: string): number => {
+  const checkInDate = new Date(checkIn);
+  const checkOutDate = new Date(checkOut);
+  return Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
+};
+
+/**
+ * Cliente: Formatea el precio con moneda
+ */
+export const formatPrice = (price: number, currency: string = 'MXN'): string => {
+  return new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: currency,
+  }).format(price);
+};
+
+/**
+ * Cliente: Valida datos del huésped
+ */
+export const validateGuestData = (guestData: {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  birthdate?: string;
+  address?: string;
+}): string[] => {
+  const errors: string[] = [];
+  
+  if (!guestData.first_name?.trim()) {
+    errors.push('El nombre es requerido');
+  }
+  
+  if (!guestData.last_name?.trim()) {
+    errors.push('El apellido es requerido');
+  }
+  
+  if (!guestData.email?.trim()) {
+    errors.push('El email es requerido');
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestData.email)) {
+    errors.push('El email no es válido');
+  }
+  
+  if (!guestData.phone?.trim()) {
+    errors.push('El teléfono es requerido');
+  } else if (!/^\+?[\d\s-()]+$/.test(guestData.phone)) {
+    errors.push('El teléfono no es válido');
+  }
+  
+  if (guestData.birthdate) {
+    const birthDate = new Date(guestData.birthdate);
+    const today = new Date();
+    const age = today.getFullYear() - birthDate.getFullYear();
+    if (age < 18) {
+      errors.push('Debe ser mayor de 18 años para hacer una reserva');
+    }
+  }
+  
+  return errors;
+};
+
+/**
+ * Cliente: Formatea el estado de la reserva
+ */
+export const formatBookingStatus = (status: string): string => {
+  const statusMap: { [key: string]: string } = {
+    'pending': 'Pendiente',
+    'confirmed': 'Confirmada',
+    'cancelled': 'Cancelada',
+    'completed': 'Completada',
+    'no_show': 'No se presentó'
+  };
+
+  return statusMap[status] || status;
+};
+
+/**
+ * Cliente: Obtiene el color para el estado de la reserva
+ */
+export const getBookingStatusColor = (status: string): { backgroundColor: string; color: string } => {
+  switch (status) {
+    case 'confirmed':
+      return { backgroundColor: '#4caf50', color: 'white' };
+    case 'pending':
+      return { backgroundColor: '#ff9800', color: 'white' };
+    case 'cancelled':
+      return { backgroundColor: '#f44336', color: 'white' };
+    case 'completed':
+      return { backgroundColor: '#2196f3', color: 'white' };
+    case 'no_show':
+      return { backgroundColor: '#9e9e9e', color: 'white' };
+    default:
+      return { backgroundColor: '#9e9e9e', color: 'white' };
+  }
+};
+
+/**
+ * Cliente: Verifica si una reserva puede ser cancelada
+ */
+export const canCancelBooking = (booking: any): boolean => {
+  if (!booking) return false;
+  
+  const checkInDate = new Date(booking.check_in);
+  const today = new Date();
+  const hoursUntilCheckIn = (checkInDate.getTime() - today.getTime()) / (1000 * 60 * 60);
+  
+  // Solo se puede cancelar si es pending o confirmed y faltan más de 24 horas
+  return ['pending', 'confirmed'].includes(booking.status) && hoursUntilCheckIn > 24;
+};
+
+/**
+ * Cliente: Genera datos para crear una nueva reserva
+ */
+export const generateBookingData = (
+  guestId: string,
+  roomId: string,
+  checkIn: string,
+  checkOut: string,
+  adults: number,
+  children: number = 0,
+  specialRequests?: string
+) => {
+  return {
+    guest_id: guestId,
+    room_id: roomId,
+    source: 'website',
+    status: 'pending',
+    check_in: checkIn,
+    check_out: checkOut,
+    adults,
+    children,
+    special_requests: specialRequests || '',
+  };
+};

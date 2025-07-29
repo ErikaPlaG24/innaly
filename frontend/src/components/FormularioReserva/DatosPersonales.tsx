@@ -6,6 +6,9 @@ interface DatosPersonalesProps {
     nombre: string;
     apellidos: string;
     email: string;
+    telefono: string;
+    fechaNacimiento: string;
+    direccion: string;
   };
   onChange: (field: string, value: string) => void;
 }
@@ -99,6 +102,94 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.email}
           onChange={(e) => onChange('email', e.target.value)}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '12px',
+              backgroundColor: 'white',
+              '&:hover': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#42a5f5'
+                }
+              },
+              '&.Mui-focused': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#1976d2'
+                }
+              }
+            },
+            '& .MuiInputLabel-root.Mui-focused': {
+              color: '#1976d2'
+            }
+          }}
+        />
+
+        <TextField
+          label="Teléfono"
+          type="tel"
+          fullWidth
+          variant="outlined"
+          value={formData.telefono}
+          onChange={(e) => onChange('telefono', e.target.value)}
+          placeholder="Ej: +34 123 456 789"
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '12px',
+              backgroundColor: 'white',
+              '&:hover': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#42a5f5'
+                }
+              },
+              '&.Mui-focused': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#1976d2'
+                }
+              }
+            },
+            '& .MuiInputLabel-root.Mui-focused': {
+              color: '#1976d2'
+            }
+          }}
+        />
+
+        <TextField
+          label="Fecha de nacimiento"
+          type="date"
+          fullWidth
+          variant="outlined"
+          value={formData.fechaNacimiento}
+          onChange={(e) => onChange('fechaNacimiento', e.target.value)}
+          InputLabelProps={{ shrink: true }}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '12px',
+              backgroundColor: 'white',
+              '&:hover': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#42a5f5'
+                }
+              },
+              '&.Mui-focused': {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#1976d2'
+                }
+              }
+            },
+            '& .MuiInputLabel-root.Mui-focused': {
+              color: '#1976d2'
+            }
+          }}
+        />
+
+        <TextField
+          label="Dirección"
+          fullWidth
+          variant="outlined"
+          multiline
+          rows={2}
+          value={formData.direccion}
+          onChange={(e) => onChange('direccion', e.target.value)}
+          placeholder="Calle, número, ciudad, código postal"
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: '12px',

@@ -1,10 +1,10 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Paper, Typography, Container, Alert, CircularProgress, Box } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { useCreateBookingMutation, useCreatePaymentMutation } from '@/store/store';
+import { useCreateBookingMutation, useCreatePaymentMutation, useUpdateRoomMutation } from '@/store/store';
 import ResumenReserva from '@/components/ConfirmacionReserva/ResumenReserva';
 import BotonesAccion from '@/components/ConfirmacionReserva/BotonesAccion';
 
@@ -32,6 +32,7 @@ export default function ConfirmacionReserva() {
   const { guest } = useSelector((state: RootState) => state.auth);
   const [createBooking, { isLoading: isCreatingBooking }] = useCreateBookingMutation();
   const [createPayment, { isLoading: isCreatingPayment }] = useCreatePaymentMutation();
+  const [updateRoom] = useUpdateRoomMutation();
   
   const [datosReserva, setDatosReserva] = useState<DatosReserva>({
     tipoHabitacion: '',
@@ -45,6 +46,7 @@ export default function ConfirmacionReserva() {
   const [bookingId, setBookingId] = useState('');
   const [paymentId, setPaymentId] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const isCreatingRef = useRef(false); // Ref para prevenir múltiples llamadas
 
   useEffect(() => {
     // Obtener datos de localStorage
@@ -85,28 +87,40 @@ export default function ConfirmacionReserva() {
       });
 
       // Crear la reserva automáticamente (solo una vez)
-      if (!reservaCreada && !isProcessing && guest && datos.fechas?.checkIn && datos.fechas?.checkOut) {
+      if (!isCreatingRef.current && guest && datos.fechas?.checkIn && datos.fechas?.checkOut) {
+        console.log('Iniciando proceso de creación de reserva...');
         setIsProcessing(true);
+        isCreatingRef.current = true;
         crearReserva(datos, metodoPago);
       } else if (!datos.fechas?.checkIn || !datos.fechas?.checkOut) {
         setError('Faltan datos de fechas para crear la reserva');
+      } else if (!guest) {
+        console.log('Esperando autenticación del guest...');
+      } else if (isCreatingRef.current) {
+        console.log('Ya se está procesando la reserva...');
       }
     } else {
       console.log('No se encontraron datos de reserva en localStorage');
     }
-  }, [guest, reservaCreada, isProcessing]);
+  }, [guest]); // Solo depende de guest, no de reservaCreada ni isProcessing
 
-  const crearReserva = async (datos: any, metodoPago: any) => {
+  const crearReserva = useCallback(async (datos: any, metodoPago: any) => {
     if (!guest) {
       setError('Usuario no autenticado');
       setIsProcessing(false);
+      isCreatingRef.current = false;
       return;
     }
 
-    // Verificar si ya se creó la reserva
-    if (reservaCreada) {
-      console.log('Reserva ya fue creada');
+    console.log('Iniciando creación de reserva...');
+    console.log('Estados actuales:', { reservaCreada, isProcessing, isCreatingRef: isCreatingRef.current, bookingId });
+
+    // Verificar si ya existe un bookingId (ya se completó)
+    if (bookingId) {
+      console.log('Ya existe un booking ID:', bookingId);
+      setReservaCreada(true);
       setIsProcessing(false);
+      isCreatingRef.current = false;
       return;
     }
 
@@ -118,6 +132,7 @@ export default function ConfirmacionReserva() {
     if (!datos.fechas?.checkIn || !datos.fechas?.checkOut || !datos.habitacion?.roomId) {
       setError('Faltan datos necesarios para crear la reserva');
       setIsProcessing(false);
+      isCreatingRef.current = false;
       console.error('Datos faltantes:', {
         checkIn: datos.fechas?.checkIn,
         checkOut: datos.fechas?.checkOut,
@@ -148,6 +163,18 @@ export default function ConfirmacionReserva() {
       const newBookingId = bookingResult.booking_id;
       setBookingId(newBookingId);
 
+      // Actualizar estado de la habitación a ocupada ya que la reserva es confirmada
+      try {
+        await updateRoom({
+          id: datos.habitacion.roomId,
+          room: { status: 'occupied' }
+        }).unwrap();
+        console.log('Estado de habitación actualizado a ocupada');
+      } catch (roomError) {
+        console.error('Error al actualizar estado de habitación:', roomError);
+        // No detenemos el flujo, solo mostramos el error en consola
+      }
+
       // Crear payment (el backend genera automáticamente el payment_id)
       const paymentData = {
         booking_id: newBookingId,
@@ -168,6 +195,8 @@ export default function ConfirmacionReserva() {
       setPaymentCreado(true);
 
       setReservaCreada(true);
+      setIsProcessing(false);
+      isCreatingRef.current = false;
       
       // Limpiar localStorage solo después de que todo esté creado
       localStorage.removeItem('datosReserva');
@@ -177,14 +206,15 @@ export default function ConfirmacionReserva() {
       console.error('Error creando reserva o payment:', err);
       const errorMessage = err?.data?.message || err?.message || 'Error al crear la reserva';
       setError(`Error: ${errorMessage}`);
-      setIsProcessing(false); // Resetear el estado de procesamiento en caso de error
+      setIsProcessing(false);
+      isCreatingRef.current = false;
       
       // Log adicional para debugging
       if (err?.data?.body) {
         console.error('Detalles del error:', err.data.body);
       }
     }
-  };
+  }, [guest, createBooking, createPayment, updateRoom]);
 
   const handleImprimir = () => {
     // Función para imprimir la confirmación
@@ -246,6 +276,22 @@ export default function ConfirmacionReserva() {
     router.push('/');
   };
 
+  const handleCrearReservaManual = () => {
+    const datosReservaStr = localStorage.getItem('datosReserva');
+    const metodoPagoStr = localStorage.getItem('metodoPago');
+    
+    if (datosReservaStr) {
+      const datos = JSON.parse(datosReservaStr);
+      const metodoPago = metodoPagoStr ? JSON.parse(metodoPagoStr) : null;
+      
+      isCreatingRef.current = false; // Reset el flag
+      setIsProcessing(false);
+      setReservaCreada(false);
+      
+      crearReserva(datos, metodoPago);
+    }
+  };
+
   // Mostrar loading mientras se crea la reserva
   if ((isCreatingBooking || isCreatingPayment) && !reservaCreada) {
     return (
@@ -288,6 +334,30 @@ export default function ConfirmacionReserva() {
             sx={{ mb: 3, borderRadius: '12px' }}
           >
             {error}
+          </Alert>
+        )}
+
+        {!reservaCreada && !isProcessing && !isCreatingRef.current && (
+          <Alert 
+            severity="info" 
+            sx={{ mb: 3, borderRadius: '12px' }}
+            action={
+              <button
+                onClick={handleCrearReservaManual}
+                style={{
+                  backgroundColor: '#1976d2',
+                  color: 'white',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Crear Reserva
+              </button>
+            }
+          >
+            La reserva no se ha creado automáticamente. Haz clic en "Crear Reserva" para continuar.
           </Alert>
         )}
 

@@ -1,10 +1,10 @@
 'use client'
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { useGetBookingByIdQuery, useGetRoomByIdQuery, useGetRoomTypeByIdQuery } from '@/store/store';
+import { useGetBookingByIdQuery, useGetRoomByIdQuery, useGetRoomTypeByIdQuery, useCancelBookingMutation, useUpdateRoomMutation } from '@/store/store';
 import { 
   Receipt, 
   Hotel, 
@@ -12,9 +12,10 @@ import {
   Person, 
   Payment, 
   CheckCircle,
-  ArrowBack
+  ArrowBack,
+  Cancel as CancelIcon
 } from '@mui/icons-material';
-import { Alert, CircularProgress } from '@mui/material';
+import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button, Snackbar } from '@mui/material';
 
 interface Booking {
   booking_id: string;
@@ -33,8 +34,16 @@ interface Booking {
 
 export default function CustomerReservationDetail() {
   const params = useParams();
+  const router = useRouter();
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
   const { guest } = useSelector((state: RootState) => state.auth);
   const bookingId = params?.id as string;
+
+  // Hook para cancelar reserva
+  const [cancelBooking] = useCancelBookingMutation();
+  const [updateRoom] = useUpdateRoomMutation();
 
   // Obtener datos de la reserva
   const { 
@@ -111,6 +120,63 @@ export default function CustomerReservationDetail() {
       default:
         return 'bg-gray-500 text-white';
     }
+  };
+
+  // Función para manejar la cancelación de reserva
+  const handleCancelBooking = () => {
+    setShowCancelDialog(true);
+  };
+
+  // Función para confirmar la cancelación
+  const confirmCancelBooking = async () => {
+    try {
+      setIsCancelling(true);
+      setShowCancelDialog(false);
+      
+      await cancelBooking(bookingId).unwrap();
+      
+      // Liberar la habitación (cambiar estado a disponible)
+      if (bookingData?.room_id) {
+        try {
+          await updateRoom({
+            id: bookingData.room_id,
+            room: { status: 'available' }
+          }).unwrap();
+          console.log('Habitación liberada (estado cambiado a disponible)');
+        } catch (roomError) {
+          console.error('Error al liberar habitación:', roomError);
+          // No detenemos el flujo, la cancelación ya se completó
+        }
+      }
+      
+      setSnackbar({ 
+        open: true, 
+        message: 'Reserva cancelada exitosamente y habitación liberada. Redirigiendo...', 
+        severity: 'success' 
+      });
+      // Redirigir después de un breve delay para mostrar el mensaje
+      setTimeout(() => {
+        router.push('/customer/mis-reservas');
+      }, 2000);
+    } catch (error) {
+      console.error('Error al cancelar la reserva:', error);
+      setSnackbar({ 
+        open: true, 
+        message: 'Error al cancelar la reserva. Por favor intenta de nuevo.', 
+        severity: 'error' 
+      });
+      setIsCancelling(false);
+    }
+  };
+
+  // Función para cerrar el diálogo de cancelación
+  const handleCloseCancelDialog = () => {
+    setShowCancelDialog(false);
+  };
+
+  // Función para cerrar el snackbar
+  const handleCloseSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
   };
 
   // Mostrar loading
@@ -389,11 +455,119 @@ export default function CustomerReservationDetail() {
               Ver otras habitaciones
             </Link>
             {normalizeStatus(bookingData.status) === 'Confirmada' && (
-              <button className="bg-red-600/20 hover:bg-red-600/30 text-red-300 font-medium py-3 px-8 rounded-lg transition-colors duration-300 border border-red-400/30">
-                Cancelar reserva
+              <button 
+                onClick={handleCancelBooking}
+                disabled={isCancelling}
+                className="inline-flex items-center justify-center gap-2 bg-red-600/20 hover:bg-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-red-300 font-medium py-3 px-8 rounded-lg transition-colors duration-300 border border-red-400/30"
+              >
+                {isCancelling ? (
+                  <>
+                    <CircularProgress size={16} sx={{ color: 'inherit' }} />
+                    Cancelando reserva...
+                  </>
+                ) : (
+                  <>
+                    <CancelIcon />
+                    Cancelar reserva
+                  </>
+                )}
               </button>
             )}
           </div>
+
+          {/* Diálogo de confirmación para cancelar reserva */}
+          <Dialog 
+            open={showCancelDialog} 
+            onClose={handleCloseCancelDialog}
+            PaperProps={{
+              sx: {
+                borderRadius: '16px',
+                bgcolor: 'rgba(255, 255, 255, 0.95)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255, 255, 255, 0.2)'
+              }
+            }}
+          >
+            <DialogTitle sx={{ 
+              color: '#1e3a8a', 
+              fontWeight: 'bold',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2
+            }}>
+              <CancelIcon color="error" />
+              Cancelar Reserva #{bookingId}
+            </DialogTitle>
+            <DialogContent>
+              <p style={{ color: '#374151', marginBottom: '16px' }}>
+                ¿Estás seguro de que quieres cancelar esta reserva?
+              </p>
+              <div style={{ 
+                padding: '12px', 
+                backgroundColor: '#fef3cd', 
+                border: '1px solid #fbbf24',
+                borderRadius: '8px',
+                color: '#92400e',
+                marginBottom: '16px'
+              }}>
+                <strong>Importante:</strong> Esta acción no se puede deshacer y se aplicarán las políticas de cancelación correspondientes.
+              </div>
+              <div style={{ 
+                padding: '12px', 
+                backgroundColor: '#dbeafe', 
+                border: '1px solid #3b82f6',
+                borderRadius: '8px',
+                color: '#1e40af'
+              }}>
+                <strong>Política:</strong> Reembolso completo hasta 7 días antes del check-in.
+              </div>
+            </DialogContent>
+            <DialogActions sx={{ padding: '16px 24px' }}>
+              <Button 
+                onClick={handleCloseCancelDialog}
+                sx={{ 
+                  color: '#6b7280',
+                  '&:hover': { backgroundColor: '#f3f4f6' }
+                }}
+              >
+                No, mantener reserva
+              </Button>
+              <Button 
+                onClick={confirmCancelBooking}
+                variant="contained"
+                color="error"
+                sx={{ 
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  fontWeight: 'bold'
+                }}
+              >
+                Sí, cancelar reserva
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          {/* Snackbar para notificaciones */}
+          <Snackbar
+            open={snackbar.open}
+            autoHideDuration={6000}
+            onClose={handleCloseSnackbar}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          >
+            <Alert 
+              onClose={handleCloseSnackbar} 
+              severity={snackbar.severity}
+              sx={{ 
+                width: '100%',
+                borderRadius: '12px',
+                '& .MuiAlert-icon': {
+                  fontSize: '1.5rem'
+                }
+              }}
+            >
+              {snackbar.message}
+            </Alert>
+          </Snackbar>
         </div>
       </div>
     </div>

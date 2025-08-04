@@ -34,7 +34,7 @@ const ReportsFilters: React.FC<ReportsFiltersProps> = ({
     { value: 'occupancy', label: 'Ocupación de habitaciones' },
     { value: 'revenue', label: 'Ingresos' },
     { value: 'bookings', label: 'Reservas' },
-    { value: 'payments', label: 'Pagos' },
+    // { value: 'payments', label: 'Pagos' },
     { value: 'rooms', label: 'Estado de habitaciones' }
   ];
 

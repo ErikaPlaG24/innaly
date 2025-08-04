@@ -169,6 +169,7 @@ export default function LoginForm() {
               required
               disabled={isLoading || isGuestLoading}
               variant="outlined"
+              autoComplete="email"
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '12px',
@@ -199,6 +200,7 @@ export default function LoginForm() {
               required
               disabled={isLoading || isGuestLoading}
               variant="outlined"
+              autoComplete="current-password"
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '12px',

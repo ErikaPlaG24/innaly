@@ -4,10 +4,11 @@ import { Paper, Typography, Container, Box, Chip, TextField } from '@mui/materia
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { useGetRoomByIdQuery, useGetRoomTypeByIdQuery } from '@/store/store';
+import { useGetRoomByIdQuery, useGetRoomTypeByIdQuery, useGetAllBookingsQuery } from '@/store/store';
 import DatosPersonales from '@/components/FormularioReserva/DatosPersonales';
 import SiguienteButton from '@/components/FormularioReserva/SiguienteButton';
-import { formatPrice, calculateBookingCost, calculateNights } from '@/utils/hotelLogic';
+import { formatPrice, calculateBookingCost, calculateNights, isRoomAvailableForDates } from '@/utils/hotelLogic';
+import { validateGuestForm, validateReservationDates, validateGuests, getMexicoCityToday } from '@/utils/validations';
 
 interface FormData {
   nombre: string;
@@ -65,6 +66,12 @@ export default function FormularioReserva() {
     }
   );
 
+  // Obtener todas las reservas para verificar disponibilidad
+  const { data: bookingsData } = useGetAllBookingsQuery();
+  const bookingsArray = bookingsData?.bookings || [];
+
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  
   const [formData, setFormData] = useState<FormData>({
     nombre: '',
     apellidos: '',
@@ -88,11 +95,47 @@ export default function FormularioReserva() {
     }
   }, [guest]);
 
+  // Validar disponibilidad de habitación en tiempo real cuando cambien las fechas
+  useEffect(() => {
+    if (fechasReserva.checkIn && fechasReserva.checkOut && roomData?.room) {
+      const isAvailable = isRoomAvailableForDates(
+        roomData.room,
+        fechasReserva.checkIn,
+        fechasReserva.checkOut,
+        bookingsArray
+      );
+
+      if (!isAvailable) {
+        setErrors(prev => ({
+          ...prev,
+          disponibilidad: 'La habitación no está disponible para las fechas seleccionadas'
+        }));
+      } else {
+        // Limpiar error de disponibilidad si la habitación está disponible
+        setErrors(prev => {
+          const newErrors = { ...prev };
+          if (newErrors.disponibilidad) {
+            delete newErrors.disponibilidad;
+          }
+          return newErrors;
+        });
+      }
+    }
+  }, [fechasReserva.checkIn, fechasReserva.checkOut, roomData?.room, bookingsArray]);
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
     }));
+    
+    // Limpiar error cuando el usuario comience a escribir
+    if (errors[field]) {
+      setErrors(prev => ({
+        ...prev,
+        [field]: ''
+      }));
+    }
   };
 
   const handleFechaChange = (field: keyof FechasReserva, value: string | number) => {
@@ -100,6 +143,16 @@ export default function FormularioReserva() {
       ...prev,
       [field]: value
     }));
+    
+    // Limpiar errores de fechas cuando se modifiquen
+    if (field === 'checkIn' || field === 'checkOut') {
+      setErrors(prev => ({
+        ...prev,
+        fechas: '',
+        huespedes: '',
+        disponibilidad: ''
+      }));
+    }
   };
 
   const handleReservaChange = (field: keyof ReservaData, value: string) => {
@@ -110,22 +163,68 @@ export default function FormularioReserva() {
   };
 
   const handleSiguiente = () => {
-    if (!isFormValid) {
-      alert('Por favor completa todos los campos');
+    // Validar formulario de datos personales
+    const formErrors = validateGuestForm({
+      first_name: formData.nombre,
+      last_name: formData.apellidos,
+      email: formData.email,
+      phone: formData.telefono,
+      birthdate: formData.fechaNacimiento,
+      address: formData.direccion
+    });
+
+    // Validar fechas de reserva
+    const dateValidation = validateReservationDates(
+      fechasReserva.checkIn,
+      fechasReserva.checkOut,
+      false
+    );
+
+    if (!dateValidation.isValid) {
+      formErrors.fechas = dateValidation.message!;
+    }
+
+    // Validar número de huéspedes si tenemos datos de la habitación
+    if (roomTypeData?.room_type) {
+      const guestsValidation = validateGuests(
+        fechasReserva.adults,
+        fechasReserva.children,
+        roomTypeData.room_type.capacity
+      );
+      
+      if (!guestsValidation.isValid) {
+        formErrors.huespedes = guestsValidation.message!;
+      }
+    }
+
+    // Validar disponibilidad de habitación
+    if (roomData?.room && fechasReserva.checkIn && fechasReserva.checkOut) {
+      const isAvailable = isRoomAvailableForDates(
+        roomData.room,
+        fechasReserva.checkIn,
+        fechasReserva.checkOut,
+        bookingsArray
+      );
+
+      if (!isAvailable) {
+        formErrors.disponibilidad = 'La habitación no está disponible para las fechas seleccionadas. Por favor, elija otras fechas.';
+      }
+    }
+
+    // Si hay errores, mostrarlos y no continuar
+    if (Object.keys(formErrors).length > 0) {
+      setErrors(formErrors);
+      return;
+    }
+    
+    // Validar que tenemos los datos mínimos
+    if (!roomId) {
+      setErrors({ general: 'No se encontró información de la habitación' });
       return;
     }
 
-    // Validación básica de email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      alert('Por favor ingresa un email válido');
-      return;
-    }
-
-    // Validación de teléfono (opcional pero si se proporciona debe ser válido)
-    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
-    if (formData.telefono && !phoneRegex.test(formData.telefono.replace(/[\s\-\(\)]/g, ''))) {
-      alert('Por favor ingresa un número de teléfono válido');
+    if (!fechasReserva.checkIn || !fechasReserva.checkOut) {
+      setErrors({ fechas: 'Por favor selecciona las fechas de check-in y check-out' });
       return;
     }
 
@@ -174,35 +273,12 @@ export default function FormularioReserva() {
       
       // Costo total calculado
       costoTotal: fechasReserva.checkIn && fechasReserva.checkOut && roomTypeData?.room_type 
-        ? calculateBookingCost(roomTypeData.room_type, fechasReserva.checkIn, fechasReserva.checkOut, fechasReserva.adults + fechasReserva.children, 0)
+        ? calculateBookingCost(roomTypeData.room_type, fechasReserva.checkIn, fechasReserva.checkOut, fechasReserva.adults, fechasReserva.children)
         : 0,
       
       // Datos del huésped autenticado (si existe)
       guestData: guest
     };
-
-    // Debug: verificar los datos antes de guardar
-    console.log('Datos a guardar en localStorage:', datosReservaCompletos);
-    console.log('Fechas específicas:', fechasReserva);
-    console.log('Datos adicionales:', reservaData);
-    console.log('Room ID:', roomId);
-
-    // Validar que tenemos los datos mínimos
-    if (!roomId) {
-      alert('Error: No se encontró información de la habitación');
-      return;
-    }
-
-    if (!fechasReserva.checkIn || !fechasReserva.checkOut) {
-      alert('Error: Por favor selecciona las fechas de check-in y check-out');
-      return;
-    }
-
-    // Validar que la fecha de salida sea posterior a la de entrada
-    if (new Date(fechasReserva.checkOut) <= new Date(fechasReserva.checkIn)) {
-      alert('Error: La fecha de salida debe ser posterior a la fecha de entrada');
-      return;
-    }
 
     // Guardar datos completos en localStorage
     localStorage.setItem('datosReserva', JSON.stringify(datosReservaCompletos));
@@ -217,11 +293,12 @@ export default function FormularioReserva() {
                       formData.telefono.trim() &&
                       fechasReserva.checkIn && 
                       fechasReserva.checkOut &&
-                      fechasReserva.adults > 0;
+                      fechasReserva.adults > 0 &&
+                      !errors.disponibilidad;
   
   const nights = fechasReserva.checkIn && fechasReserva.checkOut ? calculateNights(fechasReserva.checkIn, fechasReserva.checkOut) : 0;
   const totalCost = fechasReserva.checkIn && fechasReserva.checkOut && roomTypeData?.room_type 
-    ? calculateBookingCost(roomTypeData.room_type, fechasReserva.checkIn, fechasReserva.checkOut, fechasReserva.adults + fechasReserva.children, 0)
+    ? calculateBookingCost(roomTypeData.room_type, fechasReserva.checkIn, fechasReserva.checkOut, fechasReserva.adults, fechasReserva.children)
     : 0;
 
   return (
@@ -311,6 +388,14 @@ export default function FormularioReserva() {
                 InputLabelProps={{ shrink: true }}
                 fullWidth
                 required
+                inputProps={{
+                  min: getMexicoCityToday(),
+                  max: fechasReserva.checkOut ? 
+                    new Date(new Date(fechasReserva.checkOut).getTime() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] : 
+                    undefined
+                }}
+                error={!!errors.fechas}
+                helperText={errors.fechas || (errors.disponibilidad ? errors.disponibilidad : 'Puede ser desde hoy en adelante')}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px'
@@ -325,6 +410,13 @@ export default function FormularioReserva() {
                 InputLabelProps={{ shrink: true }}
                 fullWidth
                 required
+                inputProps={{
+                  min: fechasReserva.checkIn ? 
+                    new Date(new Date(fechasReserva.checkIn).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0] : 
+                    new Date(new Date(getMexicoCityToday()).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+                }}
+                error={!!errors.fechas}
+                helperText={errors.fechas || 'Debe ser posterior al check-in'}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px'
@@ -339,6 +431,7 @@ export default function FormularioReserva() {
                 inputProps={{ min: 1, max: 10 }}
                 fullWidth
                 required
+                error={!!errors.huespedes}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px'
@@ -352,6 +445,8 @@ export default function FormularioReserva() {
                 onChange={(e) => handleFechaChange('children', parseInt(e.target.value) || 0)}
                 inputProps={{ min: 0, max: 8 }}
                 fullWidth
+                error={!!errors.huespedes}
+                helperText={errors.huespedes}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '8px'
@@ -364,6 +459,7 @@ export default function FormularioReserva() {
           <DatosPersonales 
             formData={formData}
             onChange={handleInputChange}
+            errors={errors}
           />
 
           {/* Sección de solicitudes especiales */}
@@ -400,6 +496,22 @@ export default function FormularioReserva() {
               }}
             />
           </Box>
+
+          {/* Mostrar errores generales */}
+          {(errors.disponibilidad || errors.general) && (
+            <Box sx={{ mt: 2 }}>
+              {errors.disponibilidad && (
+                <Typography color="error" variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+                  {errors.disponibilidad}
+                </Typography>
+              )}
+              {errors.general && (
+                <Typography color="error" variant="body2" sx={{ mb: 1 }}>
+                  {errors.general}
+                </Typography>
+              )}
+            </Box>
+          )}
           
           <SiguienteButton 
             onClick={handleSiguiente}

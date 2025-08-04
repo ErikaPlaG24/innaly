@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react';
-import { AppBar, Toolbar, Button, Box } from '@mui/material';
+import { AppBar, Toolbar, Button, Box, Avatar, Menu, MenuItem, Divider } from '@mui/material';
+import { Person as PersonIcon } from '@mui/icons-material';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
@@ -12,6 +13,8 @@ export default function Header() {
   const router = useRouter();
   const { isAuthenticated, userType, user, guest } = useSelector((state: RootState) => state.auth);
   const [isMounted, setIsMounted] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
 
   useEffect(() => {
     setIsMounted(true);
@@ -20,6 +23,15 @@ export default function Header() {
   const handleLogout = () => {
     dispatch(logout());
     router.push('/');
+    setAnchorEl(null);
+  };
+
+  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleProfileMenuClose = () => {
+    setAnchorEl(null);
   };
 
   const getUserDisplayName = () => {
@@ -30,6 +42,18 @@ export default function Header() {
     }
     return '';
   };
+
+  const getProfilePhotoUrl = () => {
+    const photoFileUrl = userType === 'staff' ? user?.profile_photo : guest?.profile_photo;
+    return photoFileUrl 
+      ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${photoFileUrl}`
+      : null;
+  };
+
+  const getProfilePath = () => {
+    return userType === 'staff' ? '/admin/profile' : '/customer/profile';
+  };
+
   return (
     <AppBar 
       position="fixed" 
@@ -135,7 +159,7 @@ export default function Header() {
                 </Link>
               </>
             ) : (
-              // Usuario autenticado - mostrar nombre y logout
+              // Usuario autenticado - mostrar avatar y menú
               <>
                 {/* Prevenir acceso a admin si es guest */}
                 {userType === 'staff' && (
@@ -156,42 +180,72 @@ export default function Header() {
                   </Link>
                 )}
                 
-                <Button 
-                  sx={{ 
-                    color: 'white', 
-                    fontWeight: 500,
-                    textTransform: 'none',
-                    fontSize: '14px',
-                    cursor: 'default',
-                    '&:hover': {
-                      backgroundColor: 'transparent'
+                {/* Avatar y menú de usuario */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Button
+                    onClick={handleProfileMenuOpen}
+                    sx={{ 
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      color: 'white',
+                      textTransform: 'none',
+                      borderRadius: '20px',
+                      px: 2,
+                      py: 0.5,
+                      '&:hover': {
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)'
+                      }
+                    }}
+                  >
+                    <Avatar
+                      src={getProfilePhotoUrl() || undefined}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        bgcolor: 'rgba(255, 255, 255, 0.2)',
+                        fontSize: '14px'
+                      }}
+                    >
+                      {!getProfilePhotoUrl() && (
+                        userType === 'staff' && user 
+                          ? `${user.first_name[0]}${user.last_name[0]}`
+                          : guest 
+                          ? `${guest.first_name[0]}${guest.last_name[0]}`
+                          : <PersonIcon />
+                      )}
+                    </Avatar>
+                    <span>{getUserDisplayName()}</span>
+                  </Button>
+                </Box>
+
+                {/* Menú desplegable */}
+                <Menu
+                  anchorEl={anchorEl}
+                  open={open}
+                  onClose={handleProfileMenuClose}
+                  PaperProps={{
+                    sx: {
+                      mt: 1,
+                      borderRadius: '12px',
+                      minWidth: '200px',
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
                     }
                   }}
-                  disabled
+                  transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                  anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
                 >
-                  Hola, {getUserDisplayName()}
-                </Button>
-                
-                <Button 
-                  onClick={handleLogout}
-                  variant="outlined"
-                  sx={{ 
-                    color: 'white', 
-                    borderColor: 'white',
-                    fontWeight: 600,
-                    textTransform: 'none',
-                    fontSize: '14px',
-                    px: 3,
-                    py: 1,
-                    borderRadius: '8px',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                      borderColor: 'white'
-                    }
-                  }}
-                >
-                  Cerrar Sesión
-                </Button>
+                  <Link href={getProfilePath()} passHref>
+                    <MenuItem onClick={handleProfileMenuClose}>
+                      <PersonIcon sx={{ mr: 2, color: '#666' }} />
+                      Mi Perfil
+                    </MenuItem>
+                  </Link>
+                  <Divider />
+                  <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                    Cerrar Sesión
+                  </MenuItem>
+                </Menu>
               </>
             )}
           </Box>

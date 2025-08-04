@@ -7,12 +7,16 @@ export const innalyCoreApi = createApi({
   reducerPath: 'innalyCoreApi',
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001/api',
-    prepareHeaders: (headers) => {
-      headers.set('Content-Type', 'application/json');
+    prepareHeaders: (headers, { extra, endpoint }) => {
+      // Solo establecer Content-Type para endpoints que no sean de subida de archivos
+      const isFileUpload = endpoint === 'uploadRoomImage';
+      if (!isFileUpload) {
+        headers.set('Content-Type', 'application/json');
+      }
       return headers;
     },
   }),
-  tagTypes: ['User', 'Room', 'Booking', 'Payment', 'Guest', 'RoomType', 'Role', 'Report'],
+  tagTypes: ['User', 'Room', 'Booking', 'Payment', 'Guest', 'RoomType', 'Role', 'Report', 'RoomImages', 'UserProfilePhoto', 'GuestProfilePhoto'],
   endpoints: (builder) => ({
     // Auth endpoints
     login: builder.mutation<any, { email: string; password: string }>({
@@ -341,6 +345,81 @@ export const innalyCoreApi = createApi({
       query: (name) => `/guest/name/${name}`,
       providesTags: ['Guest'],
     }),
+    
+    // Room Images endpoints
+    getRoomImages: builder.query<any[], string>({
+      query: (roomId) => `/filestorage/room-photos/${roomId}`,
+      providesTags: ['Room'],
+    }),
+    uploadRoomImage: builder.mutation<any, { roomId: string; file: File }>({
+      query: ({ roomId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/room-photos/${roomId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Room'],
+    }),
+    deleteRoomImage: builder.mutation<any, { roomId: string; fileId: string }>({
+      query: ({ roomId, fileId }) => ({
+        url: `/filestorage/room-photos/${roomId}/${fileId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Room'],
+    }),
+
+    // Profile photo endpoints para Users
+    getUserProfilePhoto: builder.query<any, string>({
+      query: (userId) => `/filestorage/profile-photo/${userId}`,
+      providesTags: ['UserProfilePhoto'],
+    }),
+    updateUserProfilePhoto: builder.mutation<any, { userId: string; file: File }>({
+      query: ({ userId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/profile-photo/${userId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['UserProfilePhoto'],
+    }),
+    deleteUserProfilePhoto: builder.mutation<any, string>({
+      query: (userId) => ({
+        url: `/filestorage/profile-photo/${userId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['UserProfilePhoto'],
+    }),
+
+    // Profile photo endpoints para Guests
+    getGuestProfilePhoto: builder.query<any, string>({
+      query: (guestId) => `/filestorage/guest-profile-photo/${guestId}`,
+      providesTags: ['GuestProfilePhoto'],
+    }),
+    updateGuestProfilePhoto: builder.mutation<any, { guestId: string; file: File }>({
+      query: ({ guestId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/guest-profile-photo/${guestId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['GuestProfilePhoto'],
+    }),
+    deleteGuestProfilePhoto: builder.mutation<any, string>({
+      query: (guestId) => ({
+        url: `/filestorage/guest-profile-photo/${guestId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['GuestProfilePhoto'],
+    }),
   }),
 });
 
@@ -423,4 +502,15 @@ export const {
   useGetGuestByIdQuery,
   useSearchGuestByEmailQuery,
   useSearchGuestByNameQuery,
+  // Room Images
+  useGetRoomImagesQuery,
+  useUploadRoomImageMutation,
+  useDeleteRoomImageMutation,
+  // Profile Photos
+  useGetUserProfilePhotoQuery,
+  useUpdateUserProfilePhotoMutation,
+  useDeleteUserProfilePhotoMutation,
+  useGetGuestProfilePhotoQuery,
+  useUpdateGuestProfilePhotoMutation,
+  useDeleteGuestProfilePhotoMutation,
 } = innalyCoreApi;

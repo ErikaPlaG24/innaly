@@ -1,4 +1,5 @@
 // Utilidades para lógica de negocio hotelera
+import { isBeforeTodayMexicoCity } from './validations';
 
 /**
  * Valida si una habitación está disponible para las fechas especificadas
@@ -10,12 +11,22 @@ export const isRoomAvailableForDates = (
   existingBookings: any[],
   excludeBookingId?: string
 ): boolean => {
-  if (!room || room.status === 'maintenance' || room.status === 'cleaning') {
+  if (!room || !checkIn || !checkOut) {
+    return false;
+  }
+
+  // Habitaciones en mantenimiento o limpieza no están disponibles para nuevas reservas
+  if (room.status === 'maintenance') {
     return false;
   }
 
   const newCheckIn = new Date(checkIn);
   const newCheckOut = new Date(checkOut);
+
+  // Validar que las fechas sean válidas
+  if (isNaN(newCheckIn.getTime()) || isNaN(newCheckOut.getTime())) {
+    return false;
+  }
 
   // Verificar conflictos con reservas existentes
   const conflicts = existingBookings.filter(booking => {
@@ -24,7 +35,7 @@ export const isRoomAvailableForDates = (
       return false;
     }
 
-    // Solo verificar reservas confirmadas o pendientes
+    // Solo verificar reservas activas (confirmadas o pendientes)
     if (!['confirmed', 'pending'].includes(booking.status)) {
       return false;
     }
@@ -38,6 +49,9 @@ export const isRoomAvailableForDates = (
     const existingCheckOut = new Date(booking.check_out);
 
     // Verificar solapamiento de fechas
+    // Dos reservas se solapan si:
+    // - La nueva check-in es antes de la existing check-out Y
+    // - La nueva check-out es después de la existing check-in
     return !(newCheckOut <= existingCheckIn || newCheckIn >= existingCheckOut);
   });
 
@@ -70,15 +84,13 @@ export const getNextRoomStatus = (bookingStatus: string, currentRoomStatus: stri
 export const validateBookingDates = (checkIn: string, checkOut: string, isEdit: boolean = false): string | null => {
   const checkInDate = new Date(checkIn);
   const checkOutDate = new Date(checkOut);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
   if (checkInDate >= checkOutDate) {
     return 'La fecha de check-out debe ser posterior a la fecha de check-in';
   }
 
-  if (!isEdit && checkInDate < today) {
-    return 'La fecha de check-in no puede ser en el pasado';
+  if (!isEdit && isBeforeTodayMexicoCity(checkIn)) {
+    return 'La fecha de check-in no puede ser anterior al día de hoy';
   }
 
   const daysDifference = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -280,8 +292,18 @@ export const validateGuestData = (guestData: {
   if (guestData.birthdate) {
     const birthDate = new Date(guestData.birthdate);
     const today = new Date();
-    const age = today.getFullYear() - birthDate.getFullYear();
-    if (age < 18) {
+    
+    // Convertir a zona horaria de Ciudad de México
+    const mexicoCityToday = new Date(today.toLocaleString("en-US", {timeZone: "America/Mexico_City"}));
+    
+    const age = mexicoCityToday.getFullYear() - birthDate.getFullYear();
+    const monthDiff = mexicoCityToday.getMonth() - birthDate.getMonth();
+    const dayDiff = mexicoCityToday.getDate() - birthDate.getDate();
+    
+    // Ajustar edad si no ha cumplido años este año
+    const actualAge = age - (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0) ? 1 : 0);
+    
+    if (actualAge < 18) {
       errors.push('Debe ser mayor de 18 años para hacer una reserva');
     }
   }
@@ -361,4 +383,61 @@ export const generateBookingData = (
     children,
     special_requests: specialRequests || '',
   };
+};
+
+/**
+ * Verifica si hay conflictos de fechas entre reservas
+ */
+export const hasDateConflict = (
+  newCheckIn: string,
+  newCheckOut: string,
+  existingCheckIn: string,
+  existingCheckOut: string
+): boolean => {
+  const newStart = new Date(newCheckIn);
+  const newEnd = new Date(newCheckOut);
+  const existingStart = new Date(existingCheckIn);
+  const existingEnd = new Date(existingCheckOut);
+
+  // Validar fechas válidas
+  if (isNaN(newStart.getTime()) || isNaN(newEnd.getTime()) || 
+      isNaN(existingStart.getTime()) || isNaN(existingEnd.getTime())) {
+    return true; // Si hay fechas inválidas, considerar como conflicto por seguridad
+  }
+
+  // Dos reservas NO tienen conflicto si:
+  // - La nueva termina antes o cuando empieza la existente (newEnd <= existingStart)
+  // - La nueva empieza después o cuando termina la existente (newStart >= existingEnd)
+  return !(newEnd <= existingStart || newStart >= existingEnd);
+};
+
+/**
+ * Obtiene todas las reservas que entran en conflicto con las fechas dadas
+ */
+export const getConflictingBookings = (
+  roomId: string,
+  checkIn: string,
+  checkOut: string,
+  existingBookings: any[],
+  excludeBookingId?: string
+): any[] => {
+  return existingBookings.filter(booking => {
+    // Excluir la reserva que se está editando
+    if (excludeBookingId && booking.booking_id === excludeBookingId) {
+      return false;
+    }
+
+    // Solo verificar reservas de la misma habitación
+    if (booking.room_id !== roomId) {
+      return false;
+    }
+
+    // Solo verificar reservas activas
+    if (!['confirmed', 'pending'].includes(booking.status)) {
+      return false;
+    }
+
+    // Verificar si hay conflicto de fechas
+    return hasDateConflict(checkIn, checkOut, booking.check_in, booking.check_out);
+  });
 };

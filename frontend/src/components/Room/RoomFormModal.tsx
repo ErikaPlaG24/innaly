@@ -11,12 +11,16 @@ import {
   MenuItem,
   Box,
   Typography,
-  Alert
+  Alert,
+  CircularProgress
 } from '@mui/material';
-import { 
-  useCreateRoomMutation, 
+import {
+  useCreateRoomMutation,
   useUpdateRoomMutation,
-  useGetAllRoomTypesQuery
+  useGetAllRoomTypesQuery,
+  useGetRoomImagesQuery,
+  useUploadRoomImageMutation,
+  useDeleteRoomImageMutation
 } from '@/store/store';
 
 interface RoomFormModalProps {
@@ -44,6 +48,25 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
   });
 
   const [error, setError] = useState('');
+  const [roomImages, setRoomImages] = useState<any[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  // Queries y mutations para imágenes
+  const { data: imagesData, refetch: refetchImages } = useGetRoomImagesQuery(
+    room?.room_id?.toString() || '', 
+    { skip: !room?.room_id }
+  );
+  const [uploadRoomImage] = useUploadRoomImageMutation();
+  const [deleteRoomImage] = useDeleteRoomImageMutation();
+
+  // Cargar imágenes cuando cambie la habitación
+  useEffect(() => {
+    if (imagesData) {
+      setRoomImages(imagesData);
+    } else {
+      setRoomImages([]);
+    }
+  }, [imagesData]);
 
   // Initialize form when mode or room changes
   useEffect(() => {
@@ -113,6 +136,65 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
     }));
   };
 
+  // Subir imagen
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!room || !room.room_id || !e.target.files?.length) return;
+    
+    const file = e.target.files[0];
+    
+    // Validaciones
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+    
+    if (file.size > maxSize) {
+      setError('El archivo es demasiado grande. Máximo 5MB.');
+      e.target.value = '';
+      return;
+    }
+    
+    if (!allowedTypes.includes(file.type)) {
+      setError('Formato de archivo no soportado. Use JPG, PNG o GIF.');
+      e.target.value = '';
+      return;
+    }
+    
+    setUploading(true);
+    setError(''); // Limpiar errores previos
+    
+    try {
+      await uploadRoomImage({ 
+        roomId: room.room_id.toString(), 
+        file 
+      }).unwrap();
+      refetchImages(); // Refrescar la lista de imágenes
+      e.target.value = ''; // Limpiar el input
+    } catch (err: any) {
+      console.error('Error al subir imagen:', err);
+      setError(err?.data?.message || 'Error al subir la imagen');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Eliminar imagen
+  const handleDeleteImage = async (fileId: string) => {
+    if (!room || !room.room_id) return;
+    
+    setUploading(true);
+    try {
+      await deleteRoomImage({ 
+        roomId: room.room_id.toString(), 
+        fileId 
+      }).unwrap();
+      refetchImages(); // Refrescar la lista de imágenes
+    } catch (err: any) {
+      console.error('Error al eliminar imagen:', err);
+      setError('Error al eliminar la imagen');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const roomTypesArray = roomTypesData?.room_types || [];
 
   const statusOptions = [
@@ -123,7 +205,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
   ];
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle 
         sx={{ 
           backgroundColor: '#2196f3', 
@@ -189,6 +271,96 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
               </MenuItem>
             ))}
           </TextField>
+
+          {/* Imágenes de la habitación */}
+          {mode === 'edit' && room && (
+            <Box>
+              <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
+                Imágenes de la habitación
+              </Typography>
+              
+              {roomImages.length === 0 ? (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  No hay imágenes cargadas
+                </Typography>
+              ) : (
+                <Box sx={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', 
+                  gap: 2, 
+                  mb: 2 
+                }}>
+                  {roomImages.map((image) => (
+                    <Box key={image.file_id} sx={{ position: 'relative' }}>
+                      <Box
+                        sx={{
+                          width: '100%',
+                          height: 100,
+                          borderRadius: 2,
+                          overflow: 'hidden',
+                          border: '1px solid #e0e0e0'
+                        }}
+                      >
+                        <img
+                          src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${image.file_url || image.file_id}`}
+                          alt="Habitación"
+                          style={{ 
+                            width: '100%', 
+                            height: '100%', 
+                            objectFit: 'cover' 
+                          }}
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = '/images/placeholder-room.svg'; // Imagen placeholder si falla
+                          }}
+                        />
+                      </Box>
+                      <Button
+                        size="small"
+                        color="error"
+                        variant="contained"
+                        sx={{ 
+                          position: 'absolute', 
+                          top: 4, 
+                          right: 4, 
+                          minWidth: 'auto', 
+                          width: 24, 
+                          height: 24,
+                          padding: 0,
+                          fontSize: 10 
+                        }}
+                        onClick={() => handleDeleteImage(image.file_id)}
+                        disabled={uploading}
+                      >
+                        ×
+                      </Button>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+              
+              <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+                <Button
+                  variant="outlined"
+                  component="label"
+                  disabled={uploading}
+                  startIcon={uploading ? <CircularProgress size={16} /> : null}
+                  sx={{ borderRadius: 2 }}
+                >
+                  {uploading ? 'Subiendo...' : 'Subir imagen'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/gif"
+                    hidden
+                    onChange={handleImageUpload}
+                  />
+                </Button>
+                <Typography variant="caption" color="text.secondary">
+                  Formatos: JPG, PNG, GIF (máx. 5MB)
+                </Typography>
+              </Box>
+            </Box>
+          )}
         </Box>
 
         <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>

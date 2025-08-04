@@ -65,6 +65,11 @@ export default function Rooms() {
               const rating = generateRating(room.room_id);
               const price = roomType?.base_price ? parseFloat(roomType.base_price) : 0;
               
+              // Obtener la primera imagen de la habitación o usar placeholder
+              const roomImage = room.photos && room.photos.length > 0 
+                ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${room.photos[0]}`
+                : "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+              
               return (
                 <div 
                   key={room.room_id} 
@@ -72,9 +77,13 @@ export default function Rooms() {
                 >
                   <div className="overflow-hidden relative">
                     <img
-                      src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      src={roomImage}
                       alt={roomType?.name || 'Habitación'}
                       className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                      onError={(e) => {
+                        // Fallback a imagen por defecto si falla la carga
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+                      }}
                     />
                     {/* Badge superior derecho */}
                     <div className="absolute top-3 right-3">

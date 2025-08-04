@@ -173,9 +173,15 @@ export default function CustomerRoomsList() {
               {/* Imagen */}
               <div className="relative h-64 overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                  src={room.photos && room.photos.length > 0 
+                    ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${room.photos[0]}`
+                    : "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                  }
                   alt={room.room_type?.name || 'Habitación'}
                   className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+                  }}
                 />
                 <div className="absolute top-4 right-4">
                   <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">

@@ -8,8 +8,12 @@ from http_responses.errors import generic_error_response
 
 FILE_STORAGE_DIR = os.path.join(os.path.dirname(__file__), "..", "file_storage")
 
-def get_profile_photo(pool, user_id):
-    file = getPrimaryFileForEntity(pool, "user", user_id)
+def get_profile_photo(pool, entity_id, entity_type="user"):
+    """
+    Obtener foto de perfil para user o guest (para rutas de filestorage)
+    entity_type puede ser "user" o "guest"
+    """
+    file = getPrimaryFileForEntity(pool, entity_type, entity_id)
     if not file:
         return generic_error_response(
             message="Profile photo not found",
@@ -17,13 +21,30 @@ def get_profile_photo(pool, user_id):
         )
     return file
 
-def update_profile_photo(pool, user_id, file_url):
+def get_profile_photo_data(pool, entity_id, entity_type="user"):
+    """
+    Obtener datos de foto de perfil para user o guest (para uso interno)
+    entity_type puede ser "user" o "guest"
+    Devuelve None si no encuentra foto
+    """
+    file = getPrimaryFileForEntity(pool, entity_type, entity_id)
+    return file
+
+def update_profile_photo(pool, entity_id, file_url, entity_type="user"):
+    """
+    Actualizar foto de perfil para user o guest
+    entity_type puede ser "user" o "guest"
+    """
     # file_url puede ser None, se actualizará después
-    file_id = insertFile(pool, file_url if file_url else "", "profile_image", "user", user_id, is_primary=True)
+    file_id = insertFile(pool, file_url if file_url else "", "profile_image", entity_type, entity_id, is_primary=True)
     return file_id
 
-def delete_profile_photo(pool, user_id):
-    file = getPrimaryFileForEntity(pool, "user", user_id)
+def delete_profile_photo(pool, entity_id, entity_type="user"):
+    """
+    Eliminar foto de perfil para user o guest
+    entity_type puede ser "user" o "guest"
+    """
+    file = getPrimaryFileForEntity(pool, entity_type, entity_id)
     if not file:
         return generic_error_response(
             message="Profile photo not found",

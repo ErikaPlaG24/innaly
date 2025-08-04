@@ -267,14 +267,36 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
                     Cargando roles...
                   </MenuItem>
                 ) : (
-                  roles.map((role) => (
-                    <MenuItem key={role.role_id} value={role.role_id}>
-                      {role.role_name}
-                    </MenuItem>
-                  ))
+                  roles.map((role) => {
+                    // Si estamos editando un admin, solo mostrar el rol actual y deshabilitado
+                    if (mode === 'edit' && employee?.role_id === 0) {
+                      if (role.role_id === 0) {
+                        return (
+                          <MenuItem key={role.role_id} value={role.role_id} disabled>
+                            {role.role_name} (No modificable)
+                          </MenuItem>
+                        );
+                      }
+                      return null;
+                    }
+                    // En creación y edición, no permitir seleccionar el rol de admin
+                    if (role.role_id === 0) {
+                      return null;
+                    }
+                    return (
+                      <MenuItem key={role.role_id} value={role.role_id}>
+                        {role.role_name}
+                      </MenuItem>
+                    );
+                  })
                 )}
               </Select>
             </FormControl>
+            {mode === 'edit' && employee?.role_id === 0 && (
+              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                El rol de administrador no puede ser modificado por seguridad.
+              </Typography>
+            )}
           </Grid>
 
           {mode === 'create' && (
@@ -312,11 +334,16 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
                 <Switch
                   checked={formData.is_active}
                   onChange={(e) => handleInputChange('is_active', e.target.checked)}
-                  disabled={isReadOnly}
+                  disabled={isReadOnly || (mode === 'edit' && employee?.role_id === 0)}
                 />
               }
               label="Usuario Activo"
             />
+            {mode === 'edit' && employee?.role_id === 0 && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                Los administradores no pueden ser desactivados por seguridad.
+              </Typography>
+            )}
           </Grid>
 
           {employee && mode === 'view' && (

@@ -36,7 +36,7 @@ import {
   useGetBookingsReportQuery,
   useGetRoomsReportQuery
 } from '@/store/store';
-import type { Booking, Payment as PaymentType, Room } from '@/store/api/innalyCoreApi';
+import type { Booking, Payment as PaymentType, Room } from '@/types/api';
 
 // Registrar componentes de Chart.js
 ChartJS.register(

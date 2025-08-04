@@ -11,9 +11,10 @@ interface DatosPersonalesProps {
     direccion: string;
   };
   onChange: (field: string, value: string) => void;
+  errors?: { [key: string]: string };
 }
 
-export default function DatosPersonales({ formData, onChange }: DatosPersonalesProps) {
+export default function DatosPersonales({ formData, onChange, errors = {} }: DatosPersonalesProps) {
   return (
     <Box 
       sx={{ 
@@ -47,6 +48,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.nombre}
           onChange={(e) => onChange('nombre', e.target.value)}
+          error={!!errors.first_name}
+          helperText={errors.first_name}
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: '12px',
@@ -74,6 +77,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.apellidos}
           onChange={(e) => onChange('apellidos', e.target.value)}
+          error={!!errors.last_name}
+          helperText={errors.last_name}
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: '12px',
@@ -102,6 +107,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.email}
           onChange={(e) => onChange('email', e.target.value)}
+          error={!!errors.email}
+          helperText={errors.email}
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: '12px',
@@ -130,6 +137,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.telefono}
           onChange={(e) => onChange('telefono', e.target.value)}
+          error={!!errors.phone}
+          helperText={errors.phone}
           placeholder="Ej: +34 123 456 789"
           sx={{
             '& .MuiOutlinedInput-root': {
@@ -159,6 +168,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           variant="outlined"
           value={formData.fechaNacimiento}
           onChange={(e) => onChange('fechaNacimiento', e.target.value)}
+          error={!!errors.birthdate}
+          helperText={errors.birthdate}
           InputLabelProps={{ shrink: true }}
           sx={{
             '& .MuiOutlinedInput-root': {
@@ -189,6 +200,8 @@ export default function DatosPersonales({ formData, onChange }: DatosPersonalesP
           rows={2}
           value={formData.direccion}
           onChange={(e) => onChange('direccion', e.target.value)}
+          error={!!errors.address}
+          helperText={errors.address}
           placeholder="Calle, número, ciudad, código postal"
           sx={{
             '& .MuiOutlinedInput-root': {

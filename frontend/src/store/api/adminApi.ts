@@ -115,6 +115,14 @@ export const adminApi = innalyCoreApi.injectEndpoints({
     }),
 
     // Huéspedes
+    getAllGuests: builder.query<any[], void>({
+      query: () => '/guest/',
+      providesTags: ['Guest'],
+    }),
+    getGuestById: builder.query<any, string>({
+      query: (guestId) => `/guest/${guestId}`,
+      providesTags: ['Guest'],
+    }),
     searchGuestsByName: builder.query<any[], string>({
       query: (name) => `/guest/name/${name}`,
       providesTags: ['Guest'],
@@ -122,6 +130,29 @@ export const adminApi = innalyCoreApi.injectEndpoints({
     searchGuestsByContact: builder.query<any[], string>({
       query: (contact) => `/guest/contact/${contact}`,
       providesTags: ['Guest'],
+    }),
+    createGuest: builder.mutation<any, any>({
+      query: (guestData) => ({
+        url: '/guest/',
+        method: 'POST',
+        body: guestData,
+      }),
+      invalidatesTags: ['Guest'],
+    }),
+    updateGuest: builder.mutation<any, { guestId: string; guestData: any }>({
+      query: ({ guestId, guestData }) => ({
+        url: `/guest/${guestId}`,
+        method: 'PUT',
+        body: guestData,
+      }),
+      invalidatesTags: ['Guest'],
+    }),
+    deleteGuest: builder.mutation<any, string>({
+      query: (guestId) => ({
+        url: `/guest/${guestId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Guest'],
     }),
 
     // Room Types con búsqueda
@@ -160,7 +191,12 @@ export const {
   useGetPaymentsByMethodQuery,
   useGetPaymentsByStatusQuery,
   useGetPaymentsByAmountRangeQuery,
+  useGetAllGuestsQuery,
+  useGetGuestByIdQuery,
   useSearchGuestsByNameQuery,
   useSearchGuestsByContactQuery,
+  useCreateGuestMutation,
+  useUpdateGuestMutation,
+  useDeleteGuestMutation,
   useSearchRoomTypesQuery,
 } = adminApi;

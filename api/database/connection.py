@@ -54,6 +54,16 @@ def connect_to_database():
             for statement in sql.split(';'):
                 if statement.strip():
                     cursor.execute(statement)
+            
+            # Insertar datos de prueba
+            sql_insert_path = os.path.join(os.path.dirname(__file__), 'test_data.sql')
+            with open(sql_insert_path, 'r', encoding='utf-8') as f:
+                sql_insert = f.read()
+
+            for statement in sql_insert.split(';'):
+                if statement.strip():
+                    cursor.execute(statement)
+
             db.commit()
         cursor.close()
         db.close()

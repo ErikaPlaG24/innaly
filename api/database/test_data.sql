@@ -10,11 +10,12 @@ VALUES
 ('44444444-4444-4444-4444-444444444444', 1, 'Bob', 'Reception', 'bob@innaly.com', 'bob', '555-0002', 'pass2'),
 ('55555555-5555-5555-5555-555555555555', 2, 'Carol', 'Manager', 'carol@innaly.com', 'carol', '555-0003', 'pass3');
 
--- Huéspedes
-INSERT INTO guests (guest_id, first_name, last_name, email, phone, birthdate, address)
+-- Huéspedes (con password)
+INSERT INTO guests (guest_id, first_name, last_name, email, phone, password, birthdate, address)
 VALUES
-('44444444-4444-4444-4444-444444444444', 'David', 'Smith', 'david@guest.com', '555-1001', '1980-01-01', 'Calle 1, Ciudad'),
-('55555555-5555-5555-5555-555555555555', 'Eva', 'Jones', 'eva@guest.com', '555-1002', '1990-02-02', 'Calle 2, Ciudad');
+('44444444-4444-4444-4444-444444444444', 'David', 'Smith', 'david@guest.com', '555-1001', 'guestpass', '1980-01-01', 'Calle 1, Ciudad'),
+('55555555-5555-5555-5555-555555555555', 'Eva', 'Jones', 'eva@guest.com', '555-1002', 'guestpass', '1990-02-02', 'Calle 2, Ciudad'),
+('66666666-6666-6666-6666-666666666667', 'Test', 'Guest', 'test@guest.com', '555-1003', 'testpass', '1985-05-05', 'Test Address');
 
 -- Tipos de habitación
 INSERT INTO room_types (room_type_id, name, description, base_price, capacity, amenities)

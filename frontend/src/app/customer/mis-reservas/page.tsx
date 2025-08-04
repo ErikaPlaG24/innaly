@@ -1,5 +1,6 @@
 import Header from '@/components/Home/Header';
 import Footer from '@/components/Home/Footer';
+import GuestNavigation from '@/components/Navigation/GuestNavigation';
 import CustomerReservationsList from '@/components/CustomerReservations/CustomerReservationsList';
 
 export default function MisReservasPage() {
@@ -15,7 +16,8 @@ export default function MisReservasPage() {
             zIndex: 1
           }}
         />
-        <div className="relative z-10 pt-20">
+        <div className="relative z-10 pt-8">
+          <GuestNavigation currentPage="reservations" />
           <CustomerReservationsList />
         </div>
       </section>

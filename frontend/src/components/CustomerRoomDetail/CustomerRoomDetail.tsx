@@ -24,7 +24,8 @@ import {
 import { CircularProgress } from '@mui/material';
 import { 
   useGetRoomByIdQuery,
-  useGetAllRoomTypesQuery 
+  useGetAllRoomTypesQuery,
+  useGetRoomImagesQuery 
 } from '@/store/store';
 import { 
   formatPrice, 
@@ -48,6 +49,9 @@ export default function CustomerRoomDetail() {
 
   const { data: roomData, isLoading: roomLoading, error: roomError } = useGetRoomByIdQuery(roomId);
   const { data: roomTypesData, isLoading: roomTypesLoading } = useGetAllRoomTypesQuery();
+  const { data: roomImages, isLoading: imagesLoading } = useGetRoomImagesQuery(roomId || '', {
+    skip: !roomId
+  });
 
   // Extraer el room del objeto respuesta
   const room = roomData?.room;
@@ -159,13 +163,15 @@ export default function CustomerRoomDetail() {
   // Convertir precio a número si viene como string
   const roomPrice = roomType?.base_price ? parseFloat(roomType.base_price) : 0;
 
-  // Imágenes de ejemplo ya que no tenemos sistema de archivos implementado
-  const images = [
-    getRandomRoomImage(),
-    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1586611292717-f828b167408c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
-  ];
+  // Preparar imágenes - usar reales si existen, sino placeholders
+  const images = roomImages && roomImages.length > 0 
+    ? roomImages.map(img => `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${img.file_url}`)
+    : [
+        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1586611292717-f828b167408c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+      ];
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
@@ -211,6 +217,10 @@ export default function CustomerRoomDetail() {
                 src={images[currentImageIndex]}
                 alt={roomType?.name || 'Habitación'}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Fallback si falla la carga
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
+                }}
               />
               
               {/* Controles de navegación */}
@@ -255,6 +265,9 @@ export default function CustomerRoomDetail() {
                     src={image}
                     alt={`${roomType?.name || 'Habitación'} ${index + 1}`}
                     className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80';
+                    }}
                   />
                 </button>
               ))}

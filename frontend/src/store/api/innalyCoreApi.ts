@@ -101,11 +101,10 @@ export const innalyCoreApi = createApi({
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }
-      headers.set('Content-Type', 'application/json');
       return headers;
     },
   }),
-  tagTypes: ['User', 'Guest', 'Room', 'RoomType', 'Booking', 'Payment', 'Role'],
+  tagTypes: ['User', 'Guest', 'Room', 'RoomType', 'Booking', 'Payment', 'Role', 'RoomImages', 'UserProfilePhoto', 'GuestProfilePhoto'],
   endpoints: (builder) => ({
     // Auth endpoints
     login: builder.mutation<any, LoginRequest>({
@@ -153,6 +152,18 @@ export const innalyCoreApi = createApi({
     getAllGuests: builder.query<Guest[], void>({
       query: () => '/guest/',
       providesTags: ['Guest'],
+    }),
+    getGuestById: builder.query<Guest, string>({
+      query: (id) => `/guest/${id}`,
+      providesTags: ['Guest'],
+    }),
+    updateGuest: builder.mutation<Guest, { id: string; guest: Partial<Guest> }>({
+      query: ({ id, guest }) => ({
+        url: `/guest/${id}`,
+        method: 'PUT',
+        body: guest,
+      }),
+      invalidatesTags: ['Guest'],
     }),
     createGuest: builder.mutation<Guest, Partial<Guest>>({
       query: (newGuest) => ({
@@ -237,6 +248,100 @@ export const innalyCoreApi = createApi({
       }),
       invalidatesTags: ['Payment'],
     }),
+
+    // Room Images endpoints
+    getRoomImages: builder.query<any[], string>({
+      query: (roomId) => `/filestorage/room-photos/${roomId}`,
+      providesTags: ['RoomImages'],
+    }),
+    uploadRoomImage: builder.mutation<any, { roomId: string; file: File }>({
+      query: ({ roomId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/room-photos/${roomId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['RoomImages'],
+    }),
+    uploadMultipleRoomImages: builder.mutation<any, { roomId: string; files: File[] }>({
+      query: ({ roomId, files }) => {
+        const formData = new FormData();
+        files.forEach(file => formData.append('files', file));
+        return {
+          url: `/filestorage/room-photos-multi/${roomId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['RoomImages'],
+    }),
+    deleteRoomImage: builder.mutation<any, { roomId: string; fileId: string }>({
+      query: ({ roomId, fileId }) => ({
+        url: `/filestorage/room-photos/${roomId}/${fileId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['RoomImages'],
+    }),
+    deleteAllRoomImages: builder.mutation<any, string>({
+      query: (roomId) => ({
+        url: `/filestorage/room-photos/${roomId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['RoomImages'],
+    }),
+
+    // Profile photo endpoints para Users
+    getUserProfilePhoto: builder.query<any, string>({
+      query: (userId) => `/filestorage/profile-photo/${userId}`,
+      providesTags: ['UserProfilePhoto'],
+    }),
+    updateUserProfilePhoto: builder.mutation<any, { userId: string; file: File }>({
+      query: ({ userId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/profile-photo/${userId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['UserProfilePhoto'],
+    }),
+    deleteUserProfilePhoto: builder.mutation<any, string>({
+      query: (userId) => ({
+        url: `/filestorage/profile-photo/${userId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['UserProfilePhoto'],
+    }),
+
+    // Profile photo endpoints para Guests
+    getGuestProfilePhoto: builder.query<any, string>({
+      query: (guestId) => `/filestorage/guest-profile-photo/${guestId}`,
+      providesTags: ['GuestProfilePhoto'],
+    }),
+    updateGuestProfilePhoto: builder.mutation<any, { guestId: string; file: File }>({
+      query: ({ guestId, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/filestorage/guest-profile-photo/${guestId}`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['GuestProfilePhoto'],
+    }),
+    deleteGuestProfilePhoto: builder.mutation<any, string>({
+      query: (guestId) => ({
+        url: `/filestorage/guest-profile-photo/${guestId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['GuestProfilePhoto'],
+    }),
   }),
 });
 
@@ -249,6 +354,8 @@ export const {
   useUpdateUserMutation,
   useDeleteUserMutation,
   useGetAllGuestsQuery,
+  useGetGuestByIdQuery,
+  useUpdateGuestMutation,
   useCreateGuestMutation,
   useGetAllRoomsQuery,
   useGetRoomByIdQuery,
@@ -262,4 +369,15 @@ export const {
   useGetAllPaymentsQuery,
   useGetPaymentsByBookingQuery,
   useCreatePaymentMutation,
+  useGetRoomImagesQuery,
+  useUploadRoomImageMutation,
+  useUploadMultipleRoomImagesMutation,
+  useDeleteRoomImageMutation,
+  useDeleteAllRoomImagesMutation,
+  useGetUserProfilePhotoQuery,
+  useUpdateUserProfilePhotoMutation,
+  useDeleteUserProfilePhotoMutation,
+  useGetGuestProfilePhotoQuery,
+  useUpdateGuestProfilePhotoMutation,
+  useDeleteGuestProfilePhotoMutation,
 } = innalyCoreApi;

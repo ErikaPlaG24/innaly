@@ -76,6 +76,11 @@ const StaffTable: React.FC<StaffTableProps> = ({
   };
 
   const handleDeleteClick = (employee: Employee) => {
+    // Prevenir eliminación de administradores
+    if (employee.role_id === 0) {
+      alert('No se puede eliminar un administrador por seguridad del sistema.');
+      return;
+    }
     setEmployeeToDelete(employee);
     setDeleteDialogOpen(true);
   };
@@ -227,7 +232,12 @@ const StaffTable: React.FC<StaffTableProps> = ({
                     <IconButton
                       size="small"
                       onClick={() => handleDeleteClick(employee)}
-                      sx={{ color: '#f44336' }}
+                      sx={{ 
+                        color: employee.role_id === 0 ? '#ccc' : '#f44336',
+                        cursor: employee.role_id === 0 ? 'not-allowed' : 'pointer'
+                      }}
+                      disabled={employee.role_id === 0}
+                      title={employee.role_id === 0 ? 'No se puede eliminar un administrador' : 'Eliminar usuario'}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>

@@ -29,10 +29,11 @@ import {
 import {
   isRoomAvailableForDates,
   getNextRoomStatus,
-  validateBookingDates,
   calculateBookingCost,
-  getAvailableRooms
+  getAvailableRooms,
+  getConflictingBookings
 } from '@/utils/hotelLogic';
+import { validateReservationDates, validateGuests, getMexicoCityToday } from '@/utils/validations';
 
 interface BookingFormModalProps {
   open: boolean;
@@ -148,43 +149,56 @@ const BookingFormModal: React.FC<BookingFormModalProps> = ({
         return;
       }
 
-      // Validar fechas usando utilidad
-      const dateError = validateBookingDates(formData.check_in, formData.check_out, mode === 'edit');
-      if (dateError) {
-        setError(dateError);
+      // Validar fechas
+      const dateValidation = validateReservationDates(
+        formData.check_in, 
+        formData.check_out, 
+        mode === 'edit'
+      );
+      if (!dateValidation.isValid) {
+        setError(dateValidation.message!);
         return;
       }
 
-      // Validar disponibilidad de habitación
+      // Obtener información de la habitación seleccionada
       const selectedRoom = roomsArray.find((room: any) => room.room_id === formData.room_id);
       if (!selectedRoom) {
         setError('Habitación no encontrada');
         return;
       }
 
-      // Verificar si la habitación está disponible para las fechas seleccionadas
-      const excludeBookingId = mode === 'edit' ? booking?.booking_id : undefined;
-      const isAvailable = isRoomAvailableForDates(
-        selectedRoom,
-        formData.check_in,
-        formData.check_out,
-        bookingsArray,
-        excludeBookingId
-      );
-
-      if (!isAvailable) {
-        setError('La habitación no está disponible para las fechas seleccionadas');
+      const roomType = roomTypesMap[selectedRoom.room_type_id];
+      if (!roomType) {
+        setError('Tipo de habitación no encontrado');
         return;
       }
 
-      // Validar capacidad de la habitación
-      const roomType = roomTypesMap[selectedRoom.room_type_id];
-      if (roomType && roomType.capacity) {
-        const totalGuests = formData.adults + formData.children;
-        if (totalGuests > roomType.capacity) {
-          setError(`La habitación seleccionada tiene capacidad máxima de ${roomType.capacity} huéspedes`);
-          return;
-        }
+      // Validar número de huéspedes
+      const guestsValidation = validateGuests(
+        formData.adults, 
+        formData.children, 
+        roomType.capacity
+      );
+      if (!guestsValidation.isValid) {
+        setError(guestsValidation.message!);
+        return;
+      }
+
+      // Verificar disponibilidad de la habitación con validación más robusta
+      const conflictingBookings = getConflictingBookings(
+        formData.room_id,
+        formData.check_in,
+        formData.check_out,
+        bookingsArray,
+        mode === 'edit' ? booking?.booking_id : undefined
+      );
+
+      if (conflictingBookings.length > 0) {
+        const conflictDetails = conflictingBookings.map(b => 
+          `Reserva ${b.booking_id.slice(-8)} (${new Date(b.check_in).toLocaleDateString()} - ${new Date(b.check_out).toLocaleDateString()})`
+        ).join(', ');
+        setError(`La habitación no está disponible para las fechas seleccionadas. Conflictos con: ${conflictDetails}`);
+        return;
       }
 
       if (mode === 'create') {
@@ -287,6 +301,11 @@ const BookingFormModal: React.FC<BookingFormModalProps> = ({
       ...prev,
       [field]: value
     }));
+
+    // Limpiar errores cuando el usuario modifique campos relevantes
+    if ((field === 'check_in' || field === 'check_out' || field === 'room_id') && error) {
+      setError('');
+    }
   };
 
   const handlePaymentChange = (field: string, value: any) => {
@@ -318,6 +337,44 @@ const BookingFormModal: React.FC<BookingFormModalProps> = ({
       }
     }
   }, [formData.room_id, formData.check_in, formData.check_out, formData.adults, formData.children, paymentData.create_payment]);
+
+  // Validar fechas y disponibilidad en tiempo real
+  useEffect(() => {
+    if (formData.check_in && formData.check_out && formData.room_id) {
+      // Validar fechas
+      const dateValidation = validateReservationDates(
+        formData.check_in, 
+        formData.check_out, 
+        mode === 'edit'
+      );
+      
+      if (!dateValidation.isValid) {
+        setError(dateValidation.message!);
+        return;
+      }
+
+      // Verificar disponibilidad de la habitación
+      const selectedRoom = roomsArray.find((room: any) => room.room_id === formData.room_id);
+      if (selectedRoom) {
+        const isAvailable = isRoomAvailableForDates(
+          selectedRoom,
+          formData.check_in,
+          formData.check_out,
+          bookingsArray,
+          mode === 'edit' ? booking?.booking_id : undefined
+        );
+
+        if (!isAvailable) {
+          setError('La habitación seleccionada no está disponible para las fechas especificadas');
+        } else {
+          // Solo limpiar error si es por disponibilidad
+          if (error.includes('disponible')) {
+            setError('');
+          }
+        }
+      }
+    }
+  }, [formData.check_in, formData.check_out, formData.room_id, roomsArray, bookingsArray, mode, booking?.booking_id, error]);
 
   const sourceOptions = [
     { value: 'website', label: 'Sitio Web' },
@@ -459,10 +516,13 @@ const BookingFormModal: React.FC<BookingFormModalProps> = ({
               required
               InputLabelProps={{ shrink: true }}
               inputProps={{
-                min: mode === 'create' ? new Date().toISOString().split('T')[0] : undefined,
-                max: formData.check_out || undefined
+                min: mode === 'create' ? getMexicoCityToday() : undefined,
+                max: formData.check_out ? 
+                  new Date(new Date(formData.check_out).getTime() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] : 
+                  undefined
               }}
-              helperText={mode === 'create' ? 'No puede ser fecha pasada' : ''}
+              error={!!(error && error.includes('check-in'))}
+              helperText={error && error.includes('check-in') ? error : (mode === 'create' ? 'Puede ser desde hoy en adelante' : '')}
             />
             <TextField
               type="date"
@@ -475,9 +535,10 @@ const BookingFormModal: React.FC<BookingFormModalProps> = ({
               inputProps={{
                 min: formData.check_in ? 
                   new Date(new Date(formData.check_in).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0] : 
-                  new Date().toISOString().split('T')[0]
+                  new Date(new Date(getMexicoCityToday()).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
               }}
-              helperText="Debe ser posterior al check-in"
+              error={!!(error && error.includes('check-out'))}
+              helperText={error && error.includes('check-out') ? error : 'Debe ser posterior al check-in'}
             />
           </Box>
 

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException, Body
 from database.consultas.guests import *
 from http_responses.errors import generic_error_response
+from controllers.filestorage import get_profile_photo_data
 
 router = APIRouter()
 
@@ -8,6 +9,10 @@ router = APIRouter()
 async def get_all_guests(request: Request):
     pool = request.app.state.connection_pool
     guests = getAllGuests(pool)
+    # Añadir campo profile_photo a cada guest
+    for guest in guests:
+        photo = get_profile_photo_data(pool, guest["guest_id"], "guest")
+        guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"guests": guests}
 
 @router.get("/{guest_id}", response_model=dict)
@@ -16,6 +21,9 @@ async def get_guest_by_id(guest_id: str, request: Request):
     guest = getGuestById(pool, guest_id)
     if not guest:
         raise HTTPException(status_code=404, detail="Guest not found")
+    # Añadir campo profile_photo
+    photo = get_profile_photo_data(pool, guest_id, "guest")
+    guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"guest": guest}
 
 @router.get("/email/{email}", response_model=dict)
@@ -24,18 +32,29 @@ async def get_guest_by_email(email: str, request: Request):
     guest = getGuestByEmail(pool, email)
     if not guest:
         raise HTTPException(status_code=404, detail="Guest not found")
+    # Añadir campo profile_photo
+    photo = get_profile_photo_data(pool, guest["guest_id"], "guest")
+    guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"guest": guest}
 
 @router.get("/name/{name}", response_model=dict)
 async def search_guests_by_name(name: str, request: Request):
     pool = request.app.state.connection_pool
     guests = searchGuestsByName(pool, name)
+    # Añadir campo profile_photo a cada guest
+    for guest in guests:
+        photo = get_profile_photo_data(pool, guest["guest_id"], "guest")
+        guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"guests": guests}
 
 @router.get("/contact/{contact}", response_model=dict)
 async def search_guests_by_contact(contact: str, request: Request):
     pool = request.app.state.connection_pool
     guests = searchGuestsByContact(pool, contact)
+    # Añadir campo profile_photo a cada guest
+    for guest in guests:
+        photo = get_profile_photo_data(pool, guest["guest_id"], "guest")
+        guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
     return {"guests": guests}
 
 @router.post("/", response_model=dict)
@@ -65,6 +84,9 @@ async def create_guest(guest: dict, request: Request):
         
         # Obtener el guest creado para devolverlo
         created_guest = getGuestById(pool, guest_id)
+        # Añadir campo profile_photo
+        photo = get_profile_photo_data(pool, guest_id, "guest")
+        created_guest["profile_photo"] = photo.get("file_url") if photo and isinstance(photo, dict) and photo.get("file_url") else None
         return created_guest
     except Exception as e:
         return generic_error_response(message="Error creating guest", body=str(e), status_code=500)

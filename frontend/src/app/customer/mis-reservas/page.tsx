@@ -1,6 +1,5 @@
 import Header from '@/components/Home/Header';
 import Footer from '@/components/Home/Footer';
-import GuestNavigation from '@/components/Navigation/GuestNavigation';
 import CustomerReservationsList from '@/components/CustomerReservations/CustomerReservationsList';
 
 export default function MisReservasPage() {
@@ -8,7 +7,7 @@ export default function MisReservasPage() {
     <main className="min-h-screen">
       <Header />
       {/* Hero Section con imagen de fondo */}
-      <section className="relative text-white min-h-screen mt-8">
+      <section className="relative text-white min-h-screen mt-16">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
@@ -17,7 +16,6 @@ export default function MisReservasPage() {
           }}
         />
         <div className="relative z-10 pt-8">
-          <GuestNavigation currentPage="reservations" />
           <CustomerReservationsList />
         </div>
       </section>

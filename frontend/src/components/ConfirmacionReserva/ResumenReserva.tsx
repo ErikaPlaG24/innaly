@@ -71,6 +71,8 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
             {datosReserva.roomNumber && ` - Habitación ${datosReserva.roomNumber}`}
           </Typography>
           
+
+          {/* Fecha de llegada */}
           <Typography 
             sx={{ 
               color: '#666',
@@ -81,14 +83,20 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
           >
             <strong>Fecha de llegada:</strong>
             <br />
-            {new Date(datosReserva.fechaLlegada).toLocaleDateString('es-ES', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
+            {(() => {
+              const fecha = new Date(datosReserva.fechaLlegada);
+              return isNaN(fecha.getTime())
+                ? 'No disponible'
+                : fecha.toLocaleDateString('es-ES', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  });
+            })()}
           </Typography>
-          
+
+          {/* Fecha de salida */}
           <Typography 
             sx={{ 
               color: '#666',
@@ -99,12 +107,17 @@ export default function ResumenReserva({ datosReserva }: ResumenReservaProps) {
           >
             <strong>Fecha de salida:</strong>
             <br />
-            {new Date(datosReserva.fechaSalida).toLocaleDateString('es-ES', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
+            {(() => {
+              const fecha = new Date(datosReserva.fechaSalida);
+              return isNaN(fecha.getTime())
+                ? 'No disponible'
+                : fecha.toLocaleDateString('es-ES', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  });
+            })()}
           </Typography>
 
           {datosReserva.noches && (

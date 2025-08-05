@@ -389,7 +389,6 @@ export default function ConfirmacionReserva() {
           
           <BotonesAccion 
             onImprimir={handleImprimir}
-            onGuardar={handleVolverInicio}
           />
         </Paper>
       </div>

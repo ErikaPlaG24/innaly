@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Paper,
@@ -8,30 +8,21 @@ import {
   Button,
   Avatar,
   Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
   Divider,
-  CircularProgress,
   Card,
-  CardContent
+  CardContent,
+  CircularProgress,
+  Skeleton
 } from '@mui/material';
 import {
   Edit as EditIcon,
   Save as SaveIcon,
-  Cancel as CancelIcon,
-  PhotoCamera as PhotoCameraIcon,
-  Delete as DeleteIcon
+  Cancel as CancelIcon
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import {
-  useUpdateUserMutation,
-  useGetUserProfilePhotoQuery,
-  useUpdateUserProfilePhotoMutation,
-  useDeleteUserProfilePhotoMutation
+  useUpdateUserMutation
 } from '@/store/store';
 
 export default function UserProfile() {
@@ -39,8 +30,6 @@ export default function UserProfile() {
   const [editMode, setEditMode] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [deletePhotoDialog, setDeletePhotoDialog] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     first_name: user?.first_name || '',
@@ -52,12 +41,6 @@ export default function UserProfile() {
 
   // API calls
   const [updateUser, { isLoading: isUpdatingUser }] = useUpdateUserMutation();
-  const { data: profilePhotoData, refetch: refetchPhoto } = useGetUserProfilePhotoQuery(
-    user?.user_id || '', 
-    { skip: !user?.user_id }
-  );
-  const [updateProfilePhoto, { isLoading: isUploadingPhoto }] = useUpdateUserProfilePhotoMutation();
-  const [deleteProfilePhoto, { isLoading: isDeletingPhoto }] = useDeleteUserProfilePhotoMutation();
 
   // Manejar cambios en el formulario
   const handleChange = (field: string, value: string) => {
@@ -115,57 +98,6 @@ export default function UserProfile() {
     setError('');
   };
 
-  // Manejar subida de foto
-  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file || !user?.user_id) return;
-
-    // Validaciones
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-
-    if (file.size > maxSize) {
-      setError('El archivo es demasiado grande. Máximo 5MB.');
-      return;
-    }
-
-    if (!allowedTypes.includes(file.type)) {
-      setError('Formato de archivo no soportado. Use JPG, PNG o GIF.');
-      return;
-    }
-
-    try {
-      setError('');
-      await updateProfilePhoto({ userId: user.user_id, file }).unwrap();
-      refetchPhoto();
-      setSuccess('Foto de perfil actualizada exitosamente');
-    } catch (error: any) {
-      console.error('Error al subir foto:', error);
-      setError('Error al subir la foto de perfil');
-    }
-  };
-
-  // Eliminar foto de perfil
-  const handleDeletePhoto = async () => {
-    if (!user?.user_id) return;
-
-    try {
-      setError('');
-      await deleteProfilePhoto(user.user_id).unwrap();
-      refetchPhoto();
-      setDeletePhotoDialog(false);
-      setSuccess('Foto de perfil eliminada exitosamente');
-    } catch (error: any) {
-      console.error('Error al eliminar foto:', error);
-      setError('Error al eliminar la foto de perfil');
-    }
-  };
-
-  // URL de la foto de perfil
-  const profilePhotoUrl = profilePhotoData?.file_url 
-    ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${profilePhotoData.file_url}`
-    : null;
-
   const getRoleText = (roleId: number) => {
     const roles = {
       0: 'Administrador',
@@ -179,16 +111,29 @@ export default function UserProfile() {
 
   if (!user) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <Typography>No se pudo cargar la información del usuario</Typography>
+      <Box 
+        sx={{ 
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          p: 3,
+          minHeight: '50vh'
+        }}
+      >
+        <Card sx={{ p: 4, textAlign: 'center', borderRadius: 3, boxShadow: 3 }}>
+          <CircularProgress size={60} sx={{ color: '#1976d2', mb: 2 }} />
+          <Typography variant="h6" color="text.secondary">
+            Cargando información del usuario...
+          </Typography>
+        </Card>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ maxWidth: 800, mx: 'auto', p: 3 }}>
-      {/* Header */}
-      <Paper sx={{ p: 3, mb: 3 }}>
+    <Box sx={{ maxWidth: 800, mx: 'auto' }}>
+      {/* Header con botón de editar */}
+      <Paper sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant="h4" component="h1" sx={{ color: '#1976d2', fontWeight: 'bold' }}>
             Mi Perfil
@@ -206,97 +151,46 @@ export default function UserProfile() {
         </Box>
       </Paper>
 
-      {/* Alerts */}
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert severity="success" sx={{ mb: 3 }} onClose={() => setSuccess('')}>
-          {success}
-        </Alert>
-      )}
+        {/* Alerts */}
+        {error && (
+          <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setError('')}>
+            {error}
+          </Alert>
+        )}
+        {success && (
+          <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setSuccess('')}>
+            {success}
+          </Alert>
+        )}
 
-      <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
-        {/* Foto de perfil */}
-        <Box sx={{ flex: { xs: '1', md: '0 0 350px' } }}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="h6" gutterBottom>
-                Foto de Perfil
-              </Typography>
-              
-              <Box sx={{ position: 'relative', display: 'inline-block', mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
+          {/* Avatar con iniciales */}
+          <Box sx={{ flex: { xs: '1', md: '0 0 350px' } }}>
+            <Card sx={{ borderRadius: 3, boxShadow: 3 }}>
+              <CardContent sx={{ textAlign: 'center' }}>
                 <Avatar
-                  src={profilePhotoUrl || undefined}
                   sx={{
                     width: 150,
                     height: 150,
                     fontSize: '3rem',
-                    bgcolor: '#2196f3'
+                    bgcolor: '#2196f3',
+                    mx: 'auto',
+                    mb: 2
                   }}
                 >
-                  {!profilePhotoUrl && `${user.first_name[0]}${user.last_name[0]}`}
+                  {`${user.first_name[0]}${user.last_name[0]}`}
                 </Avatar>
-                
-                {(isUploadingPhoto || isDeletingPhoto) && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      bgcolor: 'rgba(0,0,0,0.5)',
-                      borderRadius: '50%'
-                    }}
-                  >
-                    <CircularProgress size={40} sx={{ color: 'white' }} />
-                  </Box>
-                )}
-              </Box>
 
-              <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handlePhotoUpload}
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                />
-                <IconButton
-                  color="primary"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingPhoto || isDeletingPhoto}
-                >
-                  <PhotoCameraIcon />
-                </IconButton>
-                
-                {profilePhotoUrl && (
-                  <IconButton
-                    color="error"
-                    onClick={() => setDeletePhotoDialog(true)}
-                    disabled={isUploadingPhoto || isDeletingPhoto}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                )}
-              </Box>
+                <Typography variant="body2" color="text.secondary">
+                  {user.first_name} {user.last_name}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Box>
 
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                JPG, PNG o GIF (máx. 5MB)
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* Información del perfil */}
-        <Box sx={{ flex: 1 }}>
-          <Card>
+          {/* Información del perfil */}
+          <Box sx={{ flex: 1 }}>
+            <Card sx={{ borderRadius: 3, boxShadow: 3 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 Información Personal
@@ -387,31 +281,9 @@ export default function UserProfile() {
                 </Box>
               )}
             </CardContent>
-          </Card>
+            </Card>
+          </Box>
         </Box>
       </Box>
-
-      {/* Dialog para confirmar eliminación de foto */}
-      <Dialog open={deletePhotoDialog} onClose={() => setDeletePhotoDialog(false)}>
-        <DialogTitle>Eliminar Foto de Perfil</DialogTitle>
-        <DialogContent>
-          <Typography>
-            ¿Estás seguro de que quieres eliminar tu foto de perfil? Esta acción no se puede deshacer.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeletePhotoDialog(false)}>
-            Cancelar
-          </Button>
-          <Button 
-            onClick={handleDeletePhoto} 
-            color="error" 
-            disabled={isDeletingPhoto}
-          >
-            {isDeletingPhoto ? 'Eliminando...' : 'Eliminar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
-}
+    );
+  }

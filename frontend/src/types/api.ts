@@ -9,7 +9,6 @@ export interface User {
   phone?: string;
   is_active: boolean;
   created_at: string;
-  profile_photo?: string;
 }
 
 export interface Guest {
@@ -21,7 +20,6 @@ export interface Guest {
   birthdate?: string;
   address?: string;
   created_at: string;
-  profile_photo?: string;
 }
 
 export interface Room {

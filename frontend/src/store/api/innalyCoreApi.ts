@@ -104,7 +104,7 @@ export const innalyCoreApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['User', 'Guest', 'Room', 'RoomType', 'Booking', 'Payment', 'Role', 'RoomImages', 'UserProfilePhoto', 'GuestProfilePhoto'],
+  tagTypes: ['User', 'Guest', 'Room', 'RoomType', 'Booking', 'Payment', 'Role', 'RoomImages'],
   endpoints: (builder) => ({
     // Auth endpoints
     login: builder.mutation<any, LoginRequest>({
@@ -292,56 +292,6 @@ export const innalyCoreApi = createApi({
       }),
       invalidatesTags: ['RoomImages'],
     }),
-
-    // Profile photo endpoints para Users
-    getUserProfilePhoto: builder.query<any, string>({
-      query: (userId) => `/filestorage/profile-photo/${userId}`,
-      providesTags: ['UserProfilePhoto'],
-    }),
-    updateUserProfilePhoto: builder.mutation<any, { userId: string; file: File }>({
-      query: ({ userId, file }) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return {
-          url: `/filestorage/profile-photo/${userId}`,
-          method: 'POST',
-          body: formData,
-        };
-      },
-      invalidatesTags: ['UserProfilePhoto'],
-    }),
-    deleteUserProfilePhoto: builder.mutation<any, string>({
-      query: (userId) => ({
-        url: `/filestorage/profile-photo/${userId}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['UserProfilePhoto'],
-    }),
-
-    // Profile photo endpoints para Guests
-    getGuestProfilePhoto: builder.query<any, string>({
-      query: (guestId) => `/filestorage/guest-profile-photo/${guestId}`,
-      providesTags: ['GuestProfilePhoto'],
-    }),
-    updateGuestProfilePhoto: builder.mutation<any, { guestId: string; file: File }>({
-      query: ({ guestId, file }) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return {
-          url: `/filestorage/guest-profile-photo/${guestId}`,
-          method: 'POST',
-          body: formData,
-        };
-      },
-      invalidatesTags: ['GuestProfilePhoto'],
-    }),
-    deleteGuestProfilePhoto: builder.mutation<any, string>({
-      query: (guestId) => ({
-        url: `/filestorage/guest-profile-photo/${guestId}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['GuestProfilePhoto'],
-    }),
   }),
 });
 
@@ -374,10 +324,4 @@ export const {
   useUploadMultipleRoomImagesMutation,
   useDeleteRoomImageMutation,
   useDeleteAllRoomImagesMutation,
-  useGetUserProfilePhotoQuery,
-  useUpdateUserProfilePhotoMutation,
-  useDeleteUserProfilePhotoMutation,
-  useGetGuestProfilePhotoQuery,
-  useUpdateGuestProfilePhotoMutation,
-  useDeleteGuestProfilePhotoMutation,
 } = innalyCoreApi;

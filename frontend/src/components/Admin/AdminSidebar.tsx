@@ -156,10 +156,6 @@ export default function AdminSidebar() {
           }}
         >
           <Avatar
-            src={user?.profile_photo 
-              ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${user.profile_photo}`
-              : undefined
-            }
             sx={{
               width: 32,
               height: 32,
@@ -169,7 +165,7 @@ export default function AdminSidebar() {
               fontWeight: 'bold'
             }}
           >
-            {!user?.profile_photo && user ? `${user.first_name[0]}${user.last_name[0]}` : 'N'}
+            {user ? `${user.first_name[0]}${user.last_name[0]}` : 'N'}
           </Avatar>
           <Box sx={{ flex: 1 }}>
             <Typography sx={{ 

@@ -46,12 +46,6 @@ export default function GuestNavigation({ currentPage }: GuestNavigationProps) {
     setAnchorEl(null);
   };
 
-  const getProfilePhotoUrl = () => {
-    return guest?.profile_photo 
-      ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${guest.profile_photo}`
-      : null;
-  };
-
   if (!guest) return null;
 
   return (
@@ -124,7 +118,6 @@ export default function GuestNavigation({ currentPage }: GuestNavigationProps) {
             }}
           >
             <Avatar
-              src={getProfilePhotoUrl() || undefined}
               sx={{
                 width: 32,
                 height: 32,
@@ -132,7 +125,7 @@ export default function GuestNavigation({ currentPage }: GuestNavigationProps) {
                 fontSize: '14px'
               }}
             >
-              {!getProfilePhotoUrl() && `${guest.first_name[0]}${guest.last_name[0]}`}
+              {`${guest.first_name[0]}${guest.last_name[0]}`}
             </Avatar>
             <Typography variant="body2">
               {guest.first_name} {guest.last_name}

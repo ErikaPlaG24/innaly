@@ -9,7 +9,6 @@ interface User {
   username: string;
   phone?: string;
   is_active: boolean;
-  profile_photo?: string;
 }
 
 interface Guest {
@@ -21,7 +20,6 @@ interface Guest {
   birthdate?: string;
   address?: string;
   created_at?: string;
-  profile_photo?: string;
 }
 
 interface AuthState {
@@ -116,26 +114,8 @@ const authSlice = createSlice({
         }
       }
     },
-    updateUserProfilePhoto: (state, action: PayloadAction<string>) => {
-      if (state.user) {
-        state.user.profile_photo = action.payload;
-        // Actualizar localStorage
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user_data', JSON.stringify(state.user));
-        }
-      }
-    },
-    updateGuestProfilePhoto: (state, action: PayloadAction<string>) => {
-      if (state.guest) {
-        state.guest.profile_photo = action.payload;
-        // Actualizar localStorage
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('guest_data', JSON.stringify(state.guest));
-        }
-      }
-    },
   },
 });
 
-export const { loginStart, loginSuccess, loginFailure, logout, clearError, hydrateAuth, updateUserProfilePhoto, updateGuestProfilePhoto } = authSlice.actions;
+export const { loginStart, loginSuccess, loginFailure, logout, clearError, hydrateAuth } = authSlice.actions;
 export default authSlice.reducer;

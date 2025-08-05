@@ -43,13 +43,6 @@ export default function Header() {
     return '';
   };
 
-  const getProfilePhotoUrl = () => {
-    const photoFileUrl = userType === 'staff' ? user?.profile_photo : guest?.profile_photo;
-    return photoFileUrl 
-      ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/filestorage/${photoFileUrl}`
-      : null;
-  };
-
   const getProfilePath = () => {
     return userType === 'staff' ? '/admin/profile' : '/customer/profile';
   };
@@ -199,7 +192,6 @@ export default function Header() {
                     }}
                   >
                     <Avatar
-                      src={getProfilePhotoUrl() || undefined}
                       sx={{
                         width: 32,
                         height: 32,
@@ -207,13 +199,12 @@ export default function Header() {
                         fontSize: '14px'
                       }}
                     >
-                      {!getProfilePhotoUrl() && (
-                        userType === 'staff' && user 
-                          ? `${user.first_name[0]}${user.last_name[0]}`
-                          : guest 
-                          ? `${guest.first_name[0]}${guest.last_name[0]}`
-                          : <PersonIcon />
-                      )}
+                      {userType === 'staff' && user 
+                        ? `${user.first_name[0]}${user.last_name[0]}`
+                        : guest 
+                        ? `${guest.first_name[0]}${guest.last_name[0]}`
+                        : <PersonIcon />
+                      }
                     </Avatar>
                     <span>{getUserDisplayName()}</span>
                   </Button>
